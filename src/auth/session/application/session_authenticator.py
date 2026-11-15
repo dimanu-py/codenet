@@ -1,10 +1,17 @@
+from typing import TypedDict
+
 from src.auth.account.domain.account import Account
 from src.auth.account.domain.account_repository import AccountRepository
 from src.auth.session.domain.access_token_issuer import AccessTokenIssuer
 from src.auth.session.domain.account_by_login_identifier_criteria import AccountByLoginIdentifierCriteria
-from src.auth.session.domain.session_token import SessionToken
 from src.auth.shared.domain.password_manager import PasswordManager
 from src.shared.domain.exceptions.domain_error import DomainError
+
+
+class SessionToken(TypedDict):
+    access_token: str
+    token_type: str
+    expires_in: int
 
 
 class SessionAuthenticator:

@@ -1,8 +1,7 @@
 import pytest
 from expects import equal, expect
 
-from src.auth.session.application.session_authenticator import InvalidCredentials, SessionAuthenticator
-from src.auth.session.domain.session_token import SessionToken
+from src.auth.session.application.session_authenticator import InvalidCredentials, SessionAuthenticator, SessionToken
 from tests.auth.account.domain.mothers.account_primitives_mother import AccountPrimitivesMother
 from tests.auth.account.infra.persistence.mock_account_repository import MockAccountRepository
 from tests.auth.session.infra.fake_access_token_issuer import FakeAccessTokenIssuer
