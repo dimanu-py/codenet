@@ -16,9 +16,9 @@ class SessionAuthenticator:
         self._account_repository = account_repository
 
     async def execute(self, identification: str, password: str) -> SessionToken:
-        exiting_account = await self._ensure_account_exists_with_identification(identification)
-        await self._ensure_introduced_password_is_correct(password, exiting_account)
-        token = await self._issue_token_for(exiting_account)
+        existing_account = await self._ensure_account_exists_with_identification(identification)
+        await self._ensure_introduced_password_is_correct(password, existing_account)
+        token = await self._issue_token_for(existing_account)
         return token
 
     async def _ensure_introduced_password_is_correct(self, password: str, account: Account) -> None:
