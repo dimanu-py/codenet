@@ -14,8 +14,13 @@ class TestHmacRefreshTokenIssuer:
         self._issuer = HmacRefreshTokenIssuer(settings=self._settings)
 
     def test_should_generate_plain_refresh_token(self) -> None:
-        issuer = HmacRefreshTokenIssuer()
-
-        refresh_token = issuer.generate()
+        refresh_token = self._issuer.generate()
 
         expect(refresh_token).not_to(be_empty)
+
+    def test_should_hash_an_existing_plain_refresh_token(self) -> None:
+        refresh_token = self._issuer.generate()
+
+        hashed_refresh_token = self._issuer.hash(refresh_token)
+
+        expect(hashed_refresh_token).not_to(be_empty)

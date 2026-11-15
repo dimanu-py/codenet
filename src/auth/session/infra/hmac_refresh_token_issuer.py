@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import secrets
 from typing import override
 
@@ -9,8 +11,12 @@ class HmacRefreshTokenIssuer(RefreshTokenIssuer):
     _ENTROPY_BYTES = 64
 
     def __init__(self, settings: Settings) -> None:
-        self._settings = settings
+        self._server_key = bytes.fromhex(settings.hmac_refresh_token_server_key)
 
     @override
     def generate(self) -> str:
         return secrets.token_urlsafe(self._ENTROPY_BYTES)
+
+    @override
+    def hash(self, plain_token: str) -> str:
+        return hmac.new(self._server_key, plain_token.encode(), hashlib.sha256).hexdigest()
