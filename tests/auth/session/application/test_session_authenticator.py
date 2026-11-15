@@ -5,7 +5,7 @@ from src.auth.session.application.session_authenticator import InvalidCredential
 from src.auth.session.domain.session_token import SessionToken
 from tests.auth.account.domain.mothers.account_primitives_mother import AccountPrimitivesMother
 from tests.auth.account.infra.persistence.mock_account_repository import MockAccountRepository
-from tests.auth.session.infra.fake_token_issuer import FakeTokenIssuer
+from tests.auth.session.infra.fake_access_token_issuer import FakeAccessTokenIssuer
 from tests.auth.shared.infra.fake_password_manager import FakePasswordManager
 from tests.shared.expects.matchers import async_expect, raise_error
 
@@ -18,11 +18,11 @@ class TestSessionAuthenticator:
 
     def setup_method(self) -> None:
         self._password_manager = FakePasswordManager()
-        self._token_issuer = FakeTokenIssuer(self._ANY_TOKEN)
+        self._token_issuer = FakeAccessTokenIssuer(self._ANY_TOKEN)
         self._account_repository = MockAccountRepository()
         self._authenticator = SessionAuthenticator(
             password_verifier=self._password_manager,
-            token_issuer=self._token_issuer,
+            access_token_issuer=self._token_issuer,
             account_repository=self._account_repository,
         )
 

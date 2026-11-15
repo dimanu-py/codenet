@@ -3,11 +3,11 @@ from typing import Any, override
 
 import jwt
 
-from src.auth.session.domain.token_issuer import TokenIssuer
+from src.auth.session.domain.access_token_issuer import AccessTokenIssuer
 from src.shared.delivery.settings import Settings
 
 
-class JwtTokenIssuer(TokenIssuer):
+class JwtAccessTokenIssuer(AccessTokenIssuer):
     _TOKEN_TYPE = "bearer"
 
     def __init__(self, settings: Settings) -> None:
