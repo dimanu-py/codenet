@@ -14,11 +14,11 @@ class ArgonPasswordManager(PasswordManager):
     )
 
     @override
-    async def hash(self, plain_password: str) -> str:
+    def hash(self, plain_password: str) -> str:
         return self._hasher.hash(plain_password)
 
     @override
-    async def verify_credentials(self, password: str, stored_password: str) -> bool:
+    def verify_credentials(self, password: str, stored_password: str) -> bool:
         try:
             return self._hasher.verify(stored_password, password)
         except (InvalidHashError, VerifyMismatchError):

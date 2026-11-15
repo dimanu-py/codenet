@@ -27,12 +27,12 @@ class SessionAuthenticator:
 
     async def execute(self, identification: str, password: str) -> SessionToken:
         existing_account = await self._ensure_account_exists_with_identification(identification)
-        await self._ensure_introduced_password_is_correct(password, existing_account)
+        self._ensure_introduced_password_is_correct(password, existing_account)
         access_token = await self._issue_access_token_for(existing_account)
         return access_token
 
-    async def _ensure_introduced_password_is_correct(self, password: str, account: Account) -> None:
-        if await account.password_is_incorrect(password, self._password_verifier):
+    def _ensure_introduced_password_is_correct(self, password: str, account: Account) -> None:
+        if account.password_is_incorrect(password, self._password_verifier):
             raise InvalidCredentials()
 
     async def _issue_access_token_for(self, account: Account) -> SessionToken:

@@ -24,7 +24,7 @@ class AccountSignup:
         await self._signup_account_with(account_id=account_id, username=username, email=email, password=hashed_password)
 
     async def _hash_account_password(self, password: str) -> str:
-        return await self._password_hasher.hash(password)
+        return self._password_hasher.hash(password)
 
     async def _signup_account_with(self, account_id: str, username: str, email: str, password: str) -> None:
         account = Account.signup(

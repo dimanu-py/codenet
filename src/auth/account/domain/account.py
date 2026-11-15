@@ -58,8 +58,8 @@ class Account(AggregateRoot):
     def has_username(self, username: AccountUsername) -> bool:
         return self._username == username
 
-    async def password_is_incorrect(self, password: str, password_manager: PasswordManager) -> bool:
-        return not await password_manager.verify_credentials(password, self._password.value)
+    def password_is_incorrect(self, password: str, password_manager: PasswordManager) -> bool:
+        return not password_manager.verify_credentials(password, self._password.value)
 
     @property
     def id(self) -> AccountId:
