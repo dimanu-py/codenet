@@ -1,7 +1,7 @@
 import pytest
-from expects import equal, expect
+from expects import equal, expect, have_keys
 
-from src.auth.session.application.session_authenticator import InvalidCredentials, SessionAuthenticator, SessionToken
+from src.auth.session.application.session_authenticator import InvalidCredentials, SessionAuthenticator
 from tests.auth.account.domain.mothers.account_primitives_mother import AccountPrimitivesMother
 from tests.auth.account.infra.persistence.mock_account_repository import MockAccountRepository
 from tests.auth.session.infra.fake_access_token_issuer import FakeAccessTokenIssuer
@@ -13,15 +13,16 @@ from tests.shared.expects.matchers import async_expect, raise_error
 @pytest.mark.asyncio
 class TestSessionAuthenticator:
     _EXISTING_ACCOUNT = AccountPrimitivesMother.dummy()
-    _ANY_TOKEN = {"access_token": "ee9c873b-3ec4-4ece-8fe7-4eb8734cacde", "token_type": "bearer", "expires_in": 3600}
+    _AN_ACCESS_TOKEN = {"access_token": "ee9c873b-3ec4-4ece-8fe7-4eb8734cacde", "token_type": "bearer", "expires_in": 3600}
+    _A_REFRESH_TOKEN = {"refresh_token": "f98098c865af026393a6a07ae8fbb8c7056b01e64278c1bbaf88b717c74893f7"}
 
     def setup_method(self) -> None:
         self._password_manager = FakePasswordManager()
-        self._token_issuer = FakeAccessTokenIssuer(self._ANY_TOKEN)
+        self._access_token_issuer = FakeAccessTokenIssuer(self._AN_ACCESS_TOKEN)
         self._account_repository = MockAccountRepository()
         self._authenticator = SessionAuthenticator(
             password_verifier=self._password_manager,
-            access_token_issuer=self._token_issuer,
+            access_token_issuer=self._access_token_issuer,
             account_repository=self._account_repository,
         )
 
@@ -32,7 +33,7 @@ class TestSessionAuthenticator:
             pytest.param(_EXISTING_ACCOUNT["username"], id="identified_with_username"),
         ],
     )
-    async def test_should_authenticate_successfully_an_account_with_valid_credentials(
+    async def test_should_generate_an_access_token_for_an_account_with_valid_credentials(
         self, identification: str
     ) -> None:
         self._should_find_signed_up_account()
@@ -41,7 +42,7 @@ class TestSessionAuthenticator:
             identification=identification, password=self._EXISTING_ACCOUNT["password"]
         )
 
-        expect(issued_token).to(equal(SessionToken(**self._ANY_TOKEN)))
+        expect(issued_token).to(have_keys(self._AN_ACCESS_TOKEN))
 
     async def test_should_issue_token_using_account_id_instead_of_login_identification(self) -> None:
         self._should_find_signed_up_account()
@@ -50,7 +51,7 @@ class TestSessionAuthenticator:
             identification=self._EXISTING_ACCOUNT["email"], password=self._EXISTING_ACCOUNT["password"]
         )
 
-        expect(self._token_issuer.received_account_id).to(equal(self._EXISTING_ACCOUNT["id"]))
+        expect(self._access_token_issuer.received_account_id).to(equal(self._EXISTING_ACCOUNT["id"]))
 
     async def test_should_not_allow_to_authenticate_when_password_is_not_correct(self) -> None:
         self._should_find_signed_up_account()
