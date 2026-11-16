@@ -32,7 +32,7 @@ class SessionAuthenticator:
     async def execute(self, identification: str, password: str) -> SessionToken:
         existing_account = await self._ensure_account_exists_with_identification(identification)
         self._ensure_introduced_password_is_correct(password, existing_account)
-        access_token = await self._issue_access_token_for(existing_account)
+        access_token = self._issue_access_token_for(existing_account)
         refresh_token = self._generate_refresh_token()
         return SessionToken(**access_token, refresh_token=refresh_token)
 
@@ -40,8 +40,8 @@ class SessionAuthenticator:
         if account.password_is_incorrect(password, self._password_verifier):
             raise InvalidCredentials()
 
-    async def _issue_access_token_for(self, account: Account) -> dict:
-        return await self._access_token_issuer.generate_token(account.id.value)
+    def _issue_access_token_for(self, account: Account) -> dict:
+        return self._access_token_issuer.generate_token(account.id.value)
 
     async def _ensure_account_exists_with_identification(self, identification: str) -> Account:
         criteria = AccountByLoginIdentifierCriteria.for_login_identifier(login=identification)

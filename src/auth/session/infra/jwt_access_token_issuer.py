@@ -16,7 +16,7 @@ class JwtAccessTokenIssuer(AccessTokenIssuer):
         self._expires_in = settings.jwt_expires_in
 
     @override
-    async def generate_token(self, account_id: str) -> dict[str, Any]:
+    def generate_token(self, account_id: str) -> dict[str, Any]:
         now = int(time.time())
         payload = {
             "sub": account_id,

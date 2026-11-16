@@ -9,6 +9,6 @@ class FakeAccessTokenIssuer(AccessTokenIssuer):
         self.received_account_id: str | None = None
 
     @override
-    async def generate_token(self, account_id: str) -> dict:
+    def generate_token(self, account_id: str) -> dict:
         self.received_account_id = account_id
         return self._token
