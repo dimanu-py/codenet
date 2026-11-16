@@ -4,6 +4,7 @@ from src.auth.account.domain.account import Account
 from src.auth.account.domain.account_repository import AccountRepository
 from src.auth.session.domain.access_token_issuer import AccessTokenIssuer
 from src.auth.session.domain.account_by_login_identifier_criteria import AccountByLoginIdentifierCriteria
+from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.shared.domain.password_manager import PasswordManager
 from src.shared.domain.exceptions.domain_error import DomainError
 
@@ -12,6 +13,7 @@ class SessionToken(TypedDict):
     access_token: str
     token_type: str
     expires_in: int
+    refresh_token: str
 
 
 class SessionAuthenticator:
@@ -20,24 +22,26 @@ class SessionAuthenticator:
         password_verifier: PasswordManager,
         access_token_issuer: AccessTokenIssuer,
         account_repository: AccountRepository,
+        refresh_token_issuer: RefreshTokenIssuer | None = None,
     ) -> None:
         self._password_verifier = password_verifier
         self._access_token_issuer = access_token_issuer
         self._account_repository = account_repository
+        self._refresh_token_issuer = refresh_token_issuer
 
     async def execute(self, identification: str, password: str) -> SessionToken:
         existing_account = await self._ensure_account_exists_with_identification(identification)
         self._ensure_introduced_password_is_correct(password, existing_account)
         access_token = await self._issue_access_token_for(existing_account)
-        return access_token
+        refresh_token = self._generate_refresh_token()
+        return SessionToken(**access_token, refresh_token=refresh_token)
 
     def _ensure_introduced_password_is_correct(self, password: str, account: Account) -> None:
         if account.password_is_incorrect(password, self._password_verifier):
             raise InvalidCredentials()
 
-    async def _issue_access_token_for(self, account: Account) -> SessionToken:
-        token = await self._access_token_issuer.generate_token(account.id.value)
-        return SessionToken(**token)
+    async def _issue_access_token_for(self, account: Account) -> dict:
+        return await self._access_token_issuer.generate_token(account.id.value)
 
     async def _ensure_account_exists_with_identification(self, identification: str) -> Account:
         criteria = AccountByLoginIdentifierCriteria.for_login_identifier(login=identification)
@@ -45,6 +49,11 @@ class SessionAuthenticator:
         if candidate_accounts.has_accounts():
             return candidate_accounts.first()
         raise InvalidCredentials()
+
+    def _generate_refresh_token(self) -> str:
+        if self._refresh_token_issuer is not None:
+            return self._refresh_token_issuer.generate()
+        return ""
 
 
 class InvalidCredentials(DomainError):
