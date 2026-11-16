@@ -8,7 +8,7 @@ from src.shared.delivery.settings import Settings
 
 @pytest.mark.integration
 @pytest.mark.asyncio
-class TestJwtTokenIssuer:
+class TestJwtAccessTokenIssuer:
     _SECRET_KEY = "test-secret-key-that-is-long-enough-for-hs256"
     _ALGORITHM = "HS256"
     _EXPIRES_IN = 3600
