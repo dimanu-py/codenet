@@ -22,7 +22,7 @@ class SessionAuthenticator:
         password_verifier: PasswordManager,
         access_token_issuer: AccessTokenIssuer,
         account_repository: AccountRepository,
-        refresh_token_issuer: RefreshTokenIssuer | None = None,
+        refresh_token_issuer: RefreshTokenIssuer,
     ) -> None:
         self._password_verifier = password_verifier
         self._access_token_issuer = access_token_issuer
