@@ -1,9 +1,10 @@
-from unittest.mock import AsyncMock
+from datetime import datetime, timedelta
 
 import pytest
 from expects import equal, expect, have_keys
 
 from src.auth.session.application.session_authenticator import InvalidCredentials, SessionAuthenticator
+from src.auth.session.domain.session import SessionPrimitives
 from tests.auth.account.domain.mothers.account_primitives_mother import AccountPrimitivesMother
 from tests.auth.account.infra.persistence.mock_account_repository import MockAccountRepository
 from tests.auth.session.infra.fake_access_token_issuer import FakeAccessTokenIssuer
@@ -12,6 +13,7 @@ from tests.auth.session.infra.mock_session_repository import MockSessionReposito
 from tests.auth.shared.infra.fake_password_manager import FakePasswordManager
 from tests.shared.expects.matchers import async_expect, raise_error
 from tests.shared.infra.mock_clock import MockClock
+from tests.shared.infra.mock_uuid_generator import MockUuidGenerator
 
 
 @pytest.mark.unit
@@ -30,6 +32,7 @@ class TestSessionAuthenticator:
         self._account_repository = MockAccountRepository()
         self._session_repository = MockSessionRepository()
         self._clock = MockClock()
+        self._id_generator = MockUuidGenerator()
         self._authenticator = SessionAuthenticator(
             password_verifier=FakePasswordManager(),
             access_token_issuer=self._access_token_issuer,
@@ -37,7 +40,7 @@ class TestSessionAuthenticator:
             refresh_token_issuer=FakeRefreshTokenIssuer(self._A_REFRESH_TOKEN),
             session_repository=self._session_repository,
             clock=self._clock,
-            id_generator=AsyncMock(),
+            id_generator=self._id_generator,
         )
 
     @pytest.mark.parametrize(
@@ -76,6 +79,26 @@ class TestSessionAuthenticator:
 
         expect(issued_token).to(have_keys(self._A_REFRESH_TOKEN))
 
+    async def test_should_store_session_with_refresh_token(self) -> None:
+        self._should_find_signed_up_account()
+        refresh_token_creation = datetime.now()
+        self._clock.should_generate(refresh_token_creation)
+        session_id = "11f77f54-d40f-4478-8f0b-fba64867624e"
+        self._id_generator.should_generate(session_id)
+
+        issued_token = await self._authenticator.execute(
+            identification=self._EXISTING_ACCOUNT["email"], password=self._EXISTING_ACCOUNT["password"]
+        )
+
+        session = SessionPrimitives(
+            id=session_id,
+            account_id=self._EXISTING_ACCOUNT["id"],
+            refresh_token=issued_token["refresh_token"],
+            created_at=refresh_token_creation,
+            expires_at=refresh_token_creation + timedelta(days=30),
+        )
+        self._should_have_saved_session(session)
+
     async def test_should_issue_token_using_account_id_instead_of_login_identification(self) -> None:
         self._should_find_signed_up_account()
 
@@ -107,3 +130,6 @@ class TestSessionAuthenticator:
 
     def _should_find_signed_up_account(self) -> None:
         self._account_repository.should_match_criteria_with_successive_calls(self._EXISTING_ACCOUNT)
+
+    def _should_have_saved_session(self, session: SessionPrimitives) -> None:
+        self._session_repository.should_have_saved(session)
