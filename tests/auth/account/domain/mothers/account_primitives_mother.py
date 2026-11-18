@@ -1,10 +1,10 @@
 from src.auth.account.domain.account import AccountPrimitives
-from tests.auth.account.domain.mothers.account_created_at_primitives_mother import AccountCreatedAtPrimitivesMother
 from tests.auth.account.domain.mothers.account_id_primitives_mother import AccountIdPrimitivesMother
 from tests.auth.account.domain.mothers.account_plain_password_primitives_mother import (
     AccountPlainPasswordPrimitivesMother,
 )
 from tests.auth.account.domain.mothers.account_status_primitives_mother import AccountStatusPrimitivesMother
+from tests.shared.domain.mothers.datetime_utc_primitives_mother import DatetimeUtcPrimitivesMother
 
 
 class AccountPrimitivesMother:
@@ -16,7 +16,7 @@ class AccountPrimitivesMother:
             email="dummy.email@email.com",
             password=AccountPlainPasswordPrimitivesMother.dummy(),
             status=AccountStatusPrimitivesMother.active(),
-            created_at=AccountCreatedAtPrimitivesMother.dummy(),
+            created_at=DatetimeUtcPrimitivesMother.dummy(),
         )
 
     @staticmethod
@@ -27,7 +27,7 @@ class AccountPrimitivesMother:
             email=account_primitives["email"],
             password=AccountPlainPasswordPrimitivesMother.dummy(),
             status=AccountStatusPrimitivesMother.active(),
-            created_at=AccountCreatedAtPrimitivesMother.dummy(),
+            created_at=DatetimeUtcPrimitivesMother.dummy(),
         )
 
     @staticmethod
@@ -38,5 +38,5 @@ class AccountPrimitivesMother:
             email="sharing.username.email@email.com",
             password=AccountPlainPasswordPrimitivesMother.dummy(),
             status=AccountStatusPrimitivesMother.active(),
-            created_at=AccountCreatedAtPrimitivesMother.dummy(),
+            created_at=DatetimeUtcPrimitivesMother.dummy(),
         )
