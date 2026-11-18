@@ -16,7 +16,7 @@ class SessionMaker:
     _engine: AsyncEngine
 
     def __init__(self, settings: Settings) -> None:
-        self._engine = create_async_engine(settings.postgres_url)
+        self._engine = create_async_engine(settings.database.url)
         self._session_maker = async_sessionmaker(bind=self._engine)
 
     def get_session(self) -> AsyncSession:

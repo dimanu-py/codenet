@@ -19,7 +19,7 @@ class TestSessionAuthenticator:
         "token_type": "bearer",
         "expires_in": 3600,
     }
-    _A_REFRESH_TOKEN = {"refresh_token": "f98098c865af026393a6a07ae8fbb8c7056b01e64278c1bbaf88b717c74893f7"}
+    _A_REFRESH_TOKEN = {"refresh_token": "a_refresh_token"}
 
     def setup_method(self) -> None:
         self._password_manager = FakePasswordManager()

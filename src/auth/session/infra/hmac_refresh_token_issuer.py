@@ -4,14 +4,14 @@ import secrets
 from typing import override
 
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
-from src.shared.delivery.settings import Settings
+from src.shared.delivery.settings import RefreshTokenSettings
 
 
 class HmacRefreshTokenIssuer(RefreshTokenIssuer):
     _ENTROPY_BYTES = 64
 
-    def __init__(self, settings: Settings) -> None:
-        self._server_key = bytes.fromhex(settings.hmac_refresh_token_server_key)
+    def __init__(self, settings: RefreshTokenSettings) -> None:
+        self._server_key = bytes.fromhex(settings.server_key)
 
     @override
     def generate(self) -> str:

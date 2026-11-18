@@ -14,7 +14,7 @@ from src.shared.delivery.settings import Settings
 config = context.config
 
 settings = Settings()  # type: ignore
-config.set_main_option("sqlalchemy.url", settings.postgres_url)
+config.set_main_option("sqlalchemy.url", settings.database.url)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

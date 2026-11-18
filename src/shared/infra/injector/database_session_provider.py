@@ -17,7 +17,7 @@ class DatabaseSessionProvider(Provider):
     @provide
     def session_factory(self, settings: Settings) -> async_sessionmaker[AsyncSession]:
         engine = create_async_engine(
-            str(settings.postgres_url),
+            str(settings.database.url),
             echo=False,
             json_serializer=lambda obj: json.dumps(obj, default=str),
         )

@@ -2,16 +2,15 @@ import pytest
 from expects import be_empty, expect
 
 from src.auth.session.infra.hmac_refresh_token_issuer import HmacRefreshTokenIssuer
-from src.shared.delivery.settings import Settings
+from src.shared.delivery.settings import RefreshTokenSettings
 
 
 @pytest.mark.integration
 class TestHmacRefreshTokenIssuer:
+    _A_SERVER_KEY = "a785aa952dba5662867b8a2f907d3361ac8a4fd0c97708df0bfcd2066424f105"
+
     def setup_method(self) -> None:
-        self._settings = Settings(
-            HMAC_REFRESH_TOKEN_KEY="a785aa952dba5662867b8a2f907d3361ac8a4fd0c97708df0bfcd2066424f105"
-        )
-        self._issuer = HmacRefreshTokenIssuer(settings=self._settings)
+        self._issuer = HmacRefreshTokenIssuer(settings=RefreshTokenSettings(server_key=self._A_SERVER_KEY))
 
     def test_should_generate_plain_refresh_token(self) -> None:
         refresh_token = self._issuer.generate()

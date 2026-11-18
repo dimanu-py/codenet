@@ -22,7 +22,7 @@ class SessionDependencyProvider(Provider):
         return AuthenticateSessionController(
             use_case=SessionAuthenticator(
                 password_verifier=ArgonPasswordManager(),
-                access_token_issuer=JwtAccessTokenIssuer(settings=settings),
+                access_token_issuer=JwtAccessTokenIssuer(settings=settings.jwt),
                 account_repository=account_repository,
             ),
         )

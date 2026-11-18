@@ -4,16 +4,16 @@ from typing import Any, override
 import jwt
 
 from src.auth.session.domain.access_token_issuer import AccessTokenIssuer
-from src.shared.delivery.settings import Settings
+from src.shared.delivery.settings import JwtSettings
 
 
 class JwtAccessTokenIssuer(AccessTokenIssuer):
     _TOKEN_TYPE = "bearer"
 
-    def __init__(self, settings: Settings) -> None:
-        self._secret_key = settings.jwt_secret_key
-        self._algorithm = settings.jwt_algorithm
-        self._expires_in = settings.jwt_expires_in
+    def __init__(self, settings: JwtSettings) -> None:
+        self._secret_key = settings.secret_key
+        self._algorithm = settings.algorithm
+        self._expires_in = settings.expires_in
 
     @override
     def generate_token(self, account_id: str) -> dict[str, Any]:
