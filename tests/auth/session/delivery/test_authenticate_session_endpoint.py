@@ -68,7 +68,7 @@ class TestAuthenticateSessionEndpoint:
 
     def _then_a_token_should_be_issued(self) -> None:
         expect(self._response.status_code).to(equal(200))
-        expect(self._response.json()["data"]).to(have_keys("access_token", "token_type"))
+        expect(self._response.json()["data"]).to(have_keys("access_token", "token_type", "expires_in", "refresh_token"))
 
     def _then_invalid_credential_error_should_raise(self) -> None:
         expect(self._response.status_code).to(equal(401))

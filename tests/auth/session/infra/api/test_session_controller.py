@@ -46,6 +46,7 @@ class TestSessionController:
             access_token="any",
             token_type="bearer",
             expires_in=3600,
+            refresh_token="any",
         )
         self._authenticator.execute.return_value = token
         return token
