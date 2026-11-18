@@ -39,3 +39,7 @@ class Session(AggregateRoot):
             expires_at=created_at + timedelta(days=cls._EXPIRATION_TTL_DAYS),
             created_at=created_at,
         )
+
+    @property
+    def id(self) -> SessionId:
+        return self._id

@@ -1,0 +1,31 @@
+from datetime import datetime
+from typing import Self
+
+from sqlalchemy import UUID, DateTime, String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from src.auth.session.domain.session import Session
+from src.shared.infra.persistence.sqlalchemy.base import Base
+
+
+class SessionModel(Base):
+    __tablename__ = "sessions"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True)
+    account_id: Mapped[str] = mapped_column(UUID(as_uuid=False))
+    refresh_token: Mapped[str] = mapped_column(String, unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    @classmethod
+    def from_domain(cls, session: Session) -> Self:
+        return cls(**session.to_primitives())
+
+    def to_domain(self) -> Session:
+        return Session(
+            id=self.id,
+            account_id=self.account_id,
+            refresh_token=self.refresh_token,
+            created_at=self.created_at,
+            expires_at=self.expires_at,
+        )
