@@ -7,7 +7,9 @@ from src.auth.session.domain.account_by_login_identifier_criteria import Account
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.session.domain.session_repository import SessionRepository
 from src.auth.shared.domain.password_manager import PasswordManager
+from src.shared.domain.clock import Clock
 from src.shared.domain.exceptions.domain_error import DomainError
+from src.shared.domain.uuid_generator import UuidGenerator
 
 
 class SessionToken(TypedDict):
@@ -24,6 +26,8 @@ class SessionAuthenticator:
         access_token_issuer: AccessTokenIssuer,
         account_repository: AccountRepository,
         refresh_token_issuer: RefreshTokenIssuer,
+        clock: Clock,
+        id_generator: UuidGenerator,
         session_repository: SessionRepository | None = None,
     ) -> None:
         self._password_verifier = password_verifier
@@ -31,6 +35,8 @@ class SessionAuthenticator:
         self._account_repository = account_repository
         self._refresh_token_issuer = refresh_token_issuer
         self._session_repository = session_repository
+        self._clock = clock
+        self._id_generator = id_generator
 
     async def execute(self, identification: str, password: str) -> SessionToken:
         existing_account = await self._ensure_account_exists_with_identification(identification)

@@ -1,3 +1,5 @@
+from unittest.mock import AsyncMock
+
 import pytest
 from expects import equal, expect, have_keys
 
@@ -9,6 +11,7 @@ from tests.auth.session.infra.fake_refresh_token_issuer import FakeRefreshTokenI
 from tests.auth.session.infra.mock_session_repository import MockSessionRepository
 from tests.auth.shared.infra.fake_password_manager import FakePasswordManager
 from tests.shared.expects.matchers import async_expect, raise_error
+from tests.shared.infra.mock_clock import MockClock
 
 
 @pytest.mark.unit
@@ -23,17 +26,18 @@ class TestSessionAuthenticator:
     _A_REFRESH_TOKEN = {"refresh_token": "a_refresh_token"}
 
     def setup_method(self) -> None:
-        self._password_manager = FakePasswordManager()
         self._access_token_issuer = FakeAccessTokenIssuer(self._AN_ACCESS_TOKEN)
-        self._refresh_token_issuer = FakeRefreshTokenIssuer(self._A_REFRESH_TOKEN)
         self._account_repository = MockAccountRepository()
         self._session_repository = MockSessionRepository()
+        self._clock = MockClock()
         self._authenticator = SessionAuthenticator(
-            password_verifier=self._password_manager,
+            password_verifier=FakePasswordManager(),
             access_token_issuer=self._access_token_issuer,
             account_repository=self._account_repository,
-            refresh_token_issuer=self._refresh_token_issuer,
+            refresh_token_issuer=FakeRefreshTokenIssuer(self._A_REFRESH_TOKEN),
             session_repository=self._session_repository,
+            clock=self._clock,
+            id_generator=AsyncMock(),
         )
 
     @pytest.mark.parametrize(
