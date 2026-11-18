@@ -5,7 +5,6 @@ from src.auth.shared.infra.argon_password_manager import ArgonPasswordManager
 
 
 @pytest.mark.integration
-@pytest.mark.asyncio
 class TestArgonPasswordManager:
     def setup_method(self) -> None:
         self._password_manager = ArgonPasswordManager()
