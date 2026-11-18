@@ -3,6 +3,12 @@ from typing import Self, TypedDict
 
 from value_object import AggregateRoot
 
+from src.auth.session.domain.session_account_id import SessionAccountId
+from src.auth.session.domain.session_created_at import SessionCreatedAt
+from src.auth.session.domain.session_expires_at import SessionExpiresAt
+from src.auth.session.domain.session_id import SessionId
+from src.auth.session.domain.session_refresh_token import SessionRefreshToken
+
 
 class SessionPrimitives(TypedDict):
     id: str
@@ -18,11 +24,11 @@ class Session(AggregateRoot):
     def __init__(
         self, id: str, account_id: str, refresh_token: str, expires_at: datetime, created_at: datetime
     ) -> None:
-        self._id = id
-        self._account_id = account_id
-        self._refresh_token = refresh_token
-        self._expires_at = expires_at
-        self._created_at = created_at
+        self._id = SessionId(id)
+        self._account_id = SessionAccountId(account_id)
+        self._refresh_token = SessionRefreshToken(refresh_token)
+        self._expires_at = SessionExpiresAt(expires_at)
+        self._created_at = SessionCreatedAt(created_at)
 
     @classmethod
     def start(cls, session_id: str, account_id: str, refresh_token: str, created_at: datetime) -> Self:
