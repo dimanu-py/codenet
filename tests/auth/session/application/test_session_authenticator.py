@@ -6,6 +6,7 @@ from tests.auth.account.domain.mothers.account_primitives_mother import AccountP
 from tests.auth.account.infra.persistence.mock_account_repository import MockAccountRepository
 from tests.auth.session.infra.fake_access_token_issuer import FakeAccessTokenIssuer
 from tests.auth.session.infra.fake_refresh_token_issuer import FakeRefreshTokenIssuer
+from tests.auth.session.infra.mock_session_repository import MockSessionRepository
 from tests.auth.shared.infra.fake_password_manager import FakePasswordManager
 from tests.shared.expects.matchers import async_expect, raise_error
 
@@ -26,11 +27,13 @@ class TestSessionAuthenticator:
         self._access_token_issuer = FakeAccessTokenIssuer(self._AN_ACCESS_TOKEN)
         self._refresh_token_issuer = FakeRefreshTokenIssuer(self._A_REFRESH_TOKEN)
         self._account_repository = MockAccountRepository()
+        self._session_repository = MockSessionRepository()
         self._authenticator = SessionAuthenticator(
             password_verifier=self._password_manager,
             access_token_issuer=self._access_token_issuer,
             account_repository=self._account_repository,
             refresh_token_issuer=self._refresh_token_issuer,
+            session_repository=self._session_repository,
         )
 
     @pytest.mark.parametrize(
