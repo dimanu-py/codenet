@@ -54,6 +54,8 @@ class TestSessionAuthenticator:
         self, identification: str
     ) -> None:
         self._should_find_signed_up_account()
+        self._clock.should_generate(datetime.now())
+        self._id_generator.should_generate("11f77f54-d40f-4478-8f0b-fba64867624e")
 
         issued_token = await self._authenticator.execute(
             identification=identification, password=self._EXISTING_ACCOUNT["password"]
@@ -72,6 +74,8 @@ class TestSessionAuthenticator:
         self, identification: str
     ) -> None:
         self._should_find_signed_up_account()
+        self._clock.should_generate(datetime.now())
+        self._id_generator.should_generate("11f77f54-d40f-4478-8f0b-fba64867624e")
 
         issued_token = await self._authenticator.execute(
             identification=identification, password=self._EXISTING_ACCOUNT["password"]
@@ -101,6 +105,8 @@ class TestSessionAuthenticator:
 
     async def test_should_issue_token_using_account_id_instead_of_login_identification(self) -> None:
         self._should_find_signed_up_account()
+        self._clock.should_generate(datetime.now())
+        self._id_generator.should_generate("11f77f54-d40f-4478-8f0b-fba64867624e")
 
         await self._authenticator.execute(
             identification=self._EXISTING_ACCOUNT["email"], password=self._EXISTING_ACCOUNT["password"]
