@@ -19,6 +19,14 @@ class TestAuthenticateSessionEndpoint:
         await self._when_the_account_attempts_to_authenticate(client)
         self._then_a_token_should_be_issued()
 
+    async def test_should_generate_two_sessions_when_logging_twice(self, client: AsyncClient) -> None:
+        await self._given_an_account_exists(client)
+        await self._when_the_account_attempts_to_authenticate(client)
+        first_token = self._response.json()
+        await self._when_the_account_attempts_to_authenticate(client)
+        second_token = self._response.json()
+        expect(first_token).not_to(equal(second_token))
+
     async def test_should_not_allow_to_authenticate_with_wrong_password(self, client: AsyncClient) -> None:
         await self._given_an_account_exists(client)
         await self._when_the_account_attempts_to_authenticate_with_wrong_password(client)
