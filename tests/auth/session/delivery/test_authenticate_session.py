@@ -6,7 +6,7 @@ from tests.auth.account.domain.mothers.account_id_primitives_mother import Accou
 
 
 @pytest.mark.acceptance
-class TestAuthenticateSessionEndpoint:
+class TestAuthenticateSession:
     _ROUTE_PATH = "/app/auth/sessions"
     _AN_USERNAME = "username"
     _AN_EMAIL = "username.email@gmail.com"

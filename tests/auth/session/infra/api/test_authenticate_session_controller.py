@@ -13,7 +13,7 @@ from tests.auth.account.domain.mothers.account_plain_password_primitives_mother 
 
 @pytest.mark.unit
 @pytest.mark.asyncio
-class TestSessionController:
+class TestAuthenticateSessionController:
     _response = None
     _ANY_EMAIL = AccountEmailPrimitivesMother.dummy()
     _ANY_PASSWORD = AccountPlainPasswordPrimitivesMother.dummy()
