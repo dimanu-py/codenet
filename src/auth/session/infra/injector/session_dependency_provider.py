@@ -6,6 +6,7 @@ from src.auth.session.application.session_authenticator import SessionAuthentica
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.session.domain.session_repository import SessionRepository
 from src.auth.session.infra.api.authenticate_session_controller import AuthenticateSessionController
+from src.auth.session.infra.api.refresh_session_controller import RefreshSessionController
 from src.auth.session.infra.hmac_refresh_token_issuer import HmacRefreshTokenIssuer
 from src.auth.session.infra.jwt_access_token_issuer import JwtAccessTokenIssuer
 from src.auth.session.infra.persistence.postgres_session_repository import PostgresSessionRepository
@@ -29,7 +30,7 @@ class SessionDependencyProvider(Provider):
         return PostgresSessionRepository(session=session)
 
     @provide
-    def authenticate_controller(
+    def authenticate_session_controller(
         self,
         settings: Settings,
         account_repository: AccountRepository,
@@ -47,3 +48,7 @@ class SessionDependencyProvider(Provider):
                 id_generator=NativeUuidGenerator(),
             ),
         )
+
+    @provide
+    def refresh_session_controller(self) -> RefreshSessionController:
+        return RefreshSessionController()
