@@ -17,7 +17,7 @@ class MockSessionRepository(SessionRepository):
         await self._mock_save(session)
 
     @override
-    async def find(self, refresh_token: SessionRefreshToken) -> Optional[Session]:
+    async def search(self, refresh_token: SessionRefreshToken) -> Optional[Session]:
         return await self._mock_find(refresh_token)
 
     def should_have_saved(self, session: SessionPrimitives) -> None:

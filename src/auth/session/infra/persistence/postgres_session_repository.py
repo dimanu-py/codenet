@@ -1,5 +1,6 @@
 from typing import override
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth.session.domain.session import Session
@@ -20,5 +21,9 @@ class PostgresSessionRepository(SessionRepository):
         await self._session.flush()
 
     @override
-    async def find(self, refresh_token: SessionRefreshToken) -> Optional[Session]:
-        raise NotImplementedError
+    async def search(self, refresh_token: SessionRefreshToken) -> Optional[Session]:
+        query = await self._session.execute(
+            select(SessionModel).where(SessionModel.refresh_token == refresh_token.value)
+        )
+        stored_refresh_token = query.scalar_one_or_none()
+        return Optional.lift(stored_refresh_token, lambda model: model.to_domain())

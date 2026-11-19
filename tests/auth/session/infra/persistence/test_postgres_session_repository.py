@@ -3,9 +3,9 @@ from expects import be_none, equal, expect
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth.session.domain.session import Session
-from src.auth.session.domain.session_id import SessionId
+from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.auth.session.infra.persistence.postgres_session_repository import PostgresSessionRepository
-from src.auth.session.infra.persistence.session_model import SessionModel
+from src.shared.domain.value_objects.optional import Optional
 from tests.auth.session.domain.mothers.session_primitives_mother import SessionPrimitivesMother
 
 
@@ -21,11 +21,12 @@ class TestPostgresSessionRepository:
         session = Session(**SessionPrimitivesMother.dummy())
 
         await self._repository.save(session)
-        saved_session = await self._get_saved_account(session.id)
+        saved_session = await self._repository.search(session.refresh_token)
 
         expect(saved_session).to_not(be_none)
-        expect(session).to(equal(saved_session))
+        expect(session).to(equal(Optional.unwrap(saved_session)))
 
-    async def _get_saved_account(self, account_id: SessionId) -> Session | None:
-        session = await self._session.get(SessionModel, account_id.value)
-        return session.to_domain() if session else None
+    async def test_should_return_empty_when_session_is_not_stored(self) -> None:
+        saved_session = await self._repository.search(SessionRefreshToken("any-refresh-token"))
+
+        expect(saved_session).to(equal(Optional.empty()))

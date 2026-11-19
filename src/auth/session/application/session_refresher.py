@@ -8,7 +8,7 @@ class SessionRefresher:
         self._repository = session_repository
 
     async def execute(self, refresh_token: str) -> dict:
-        existing_refresh_token = await self._repository.find(SessionRefreshToken(refresh_token))
+        existing_refresh_token = await self._repository.search(SessionRefreshToken(refresh_token))
         existing_refresh_token.unwrap_or_raise(RefreshTokenNotFound)
 
 

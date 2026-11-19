@@ -11,5 +11,5 @@ class SessionRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def find(self, refresh_token: SessionRefreshToken) -> Optional[Session]:
+    async def search(self, refresh_token: SessionRefreshToken) -> Optional[Session]:
         raise NotImplementedError

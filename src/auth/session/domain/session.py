@@ -41,5 +41,5 @@ class Session(AggregateRoot):
         )
 
     @property
-    def id(self) -> SessionId:
-        return self._id
+    def refresh_token(self) -> SessionRefreshToken:
+        return self._refresh_token
