@@ -51,7 +51,7 @@ class SessionDependencyProvider(Provider):
         )
 
     @provide
-    def refresh_session_controller(self) -> RefreshSessionController:
+    def refresh_session_controller(self, session_repository: SessionRepository) -> RefreshSessionController:
         return RefreshSessionController(
-            use_case=SessionRefresher(),
+            use_case=SessionRefresher(session_repository=session_repository),
         )

@@ -1,9 +1,15 @@
 from abc import ABC, abstractmethod
 
 from src.auth.session.domain.session import Session
+from src.auth.session.domain.session_refresh_token import SessionRefreshToken
+from src.shared.domain.value_objects.optional import Optional
 
 
 class SessionRepository(ABC):
     @abstractmethod
     async def save(self, session: Session) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def find(self, refresh_token: SessionRefreshToken) -> Optional[Session]:
         raise NotImplementedError
