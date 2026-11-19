@@ -19,7 +19,7 @@ class TestAuthenticateSessionController:
     _ANY_PASSWORD = AccountPlainPasswordPrimitivesMother.dummy()
 
     def setup_method(self) -> None:
-        self._authenticator = AsyncMock(spect=SessionAuthenticator)
+        self._authenticator = AsyncMock(spec=SessionAuthenticator)
         self._controller = AuthenticateSessionController(use_case=self._authenticator)
 
     async def test_should_return_200_when_authenticating_session_successfully(self) -> None:

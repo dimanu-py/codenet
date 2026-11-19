@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth.account.domain.account_repository import AccountRepository
 from src.auth.session.application.session_authenticator import SessionAuthenticator
+from src.auth.session.application.session_refresher import SessionRefresher
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.session.domain.session_repository import SessionRepository
 from src.auth.session.infra.api.authenticate_session_controller import AuthenticateSessionController
@@ -51,4 +52,6 @@ class SessionDependencyProvider(Provider):
 
     @provide
     def refresh_session_controller(self) -> RefreshSessionController:
-        return RefreshSessionController()
+        return RefreshSessionController(
+            use_case=SessionRefresher(),
+        )
