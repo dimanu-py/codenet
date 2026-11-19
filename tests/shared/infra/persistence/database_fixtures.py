@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy.ext.asyncio.engine import AsyncConnection, AsyncEngine, create_async_engine
 from sqlalchemy.ext.asyncio.session import AsyncSession
 
-from src.shared.infra.persistence.sqlalchemy.base import Base
+from migrations.models_metadata import base as Base
 from tests.shared.infra.persistence.postgres_test_container import PostgresTestContainer
 
 
