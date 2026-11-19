@@ -1,6 +1,6 @@
-from src.auth.session.application.session_refresher import SessionRefresher
+from src.auth.session.application.session_refresher import RefreshTokenNotFound, SessionRefresher
 from src.shared.infra.api.error_response import ErrorResponse, UnauthorizedError
-from src.shared.infra.api.success_response import SuccessResponse
+from src.shared.infra.api.success_response import OkResponse, SuccessResponse
 
 
 class RefreshSessionController:
@@ -8,4 +8,8 @@ class RefreshSessionController:
         self._refresher = use_case
 
     async def refresh(self, refresh_token: str) -> SuccessResponse | ErrorResponse:
-        return UnauthorizedError()
+        try:
+            new_refresh_token = await self._refresher.execute(refresh_token)
+        except RefreshTokenNotFound as error:
+            return UnauthorizedError(error=error.to_primitives())
+        return OkResponse(data=new_refresh_token)
