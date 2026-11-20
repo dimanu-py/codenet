@@ -41,6 +41,12 @@ class Session(AggregateRoot):
             created_at=created_at,
         )
 
+    def refresh(self, session_id: str, refresh_token: str, created_at: datetime) -> None:
+        self._id = SessionId(session_id)
+        self._refresh_token = SessionRefreshToken(refresh_token)
+        self._created_at = SessionCreatedAt(created_at)
+        self._expires_at = SessionExpiresAt(created_at + timedelta(days=self._EXPIRATION_TTL_DAYS))
+
     @property
     def refresh_token(self) -> SessionRefreshToken:
         return self._refresh_token
