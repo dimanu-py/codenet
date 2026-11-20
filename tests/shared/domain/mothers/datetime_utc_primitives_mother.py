@@ -1,7 +1,15 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 
 class DatetimeUtcPrimitivesMother:
     @staticmethod
     def dummy() -> datetime:
         return datetime(2026, 11, 7, 15, 30, 0, tzinfo=UTC)
+
+    @classmethod
+    def past(cls) -> datetime:
+        return datetime.now(tz=UTC) - timedelta(days=1)
+
+    @classmethod
+    def now(cls) -> datetime:
+        return datetime.now(tz=UTC)

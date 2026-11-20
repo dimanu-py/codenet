@@ -1,4 +1,4 @@
-from src.auth.session.application.session_refresher import SessionExpired, SessionRefresher, SessionNotFound
+from src.auth.session.application.session_refresher import SessionExpired, SessionNotFound, SessionRefresher
 from src.shared.infra.api.error_response import ErrorResponse, UnauthorizedError
 from src.shared.infra.api.success_response import OkResponse, SuccessResponse
 

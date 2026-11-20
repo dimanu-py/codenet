@@ -8,6 +8,7 @@ from src.auth.session.domain.session_created_at import SessionCreatedAt
 from src.auth.session.domain.session_expires_at import SessionExpiresAt
 from src.auth.session.domain.session_id import SessionId
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
+from src.shared.domain.value_objects.datetime_utc import DatetimeUtc
 
 
 class SessionPrimitives(TypedDict):
@@ -43,3 +44,6 @@ class Session(AggregateRoot):
     @property
     def refresh_token(self) -> SessionRefreshToken:
         return self._refresh_token
+
+    def is_expired(self, at: DatetimeUtc) -> bool:
+        return self._expires_at.is_expired_at(at)

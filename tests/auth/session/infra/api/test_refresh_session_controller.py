@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock
 import pytest
 from expects import equal, expect
 
-from src.auth.session.application.session_refresher import SessionExpired, SessionRefresher, SessionNotFound
+from src.auth.session.application.session_refresher import SessionExpired, SessionNotFound, SessionRefresher
 from src.auth.session.infra.api.refresh_session_controller import RefreshSessionController
 
 

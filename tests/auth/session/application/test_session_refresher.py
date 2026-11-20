@@ -1,8 +1,12 @@
 import pytest
 
-from src.auth.session.application.session_refresher import RefreshTokenNotFound, SessionRefresher
+from src.auth.session.application.session_refresher import SessionExpired, SessionNotFound, SessionRefresher
+from src.auth.session.domain.session import SessionPrimitives
+from tests.auth.session.domain.mothers.session_primitives_mother import SessionPrimitivesMother
 from tests.auth.session.infra.mock_session_repository import MockSessionRepository
+from tests.shared.domain.mothers.datetime_utc_primitives_mother import DatetimeUtcPrimitivesMother
 from tests.shared.expects.matchers import async_expect, raise_error
+from tests.shared.infra.mock_clock import MockClock
 
 
 @pytest.mark.unit
@@ -10,7 +14,17 @@ from tests.shared.expects.matchers import async_expect, raise_error
 class TestSessionRefresher:
     def setup_method(self) -> None:
         self._repository = MockSessionRepository()
-        self._refresher = SessionRefresher(session_repository=self._repository)
+        self._clock = MockClock()
+        self._refresher = SessionRefresher(session_repository=self._repository, clock=self._clock)
+
+    async def test_should_reject_expired_token(self) -> None:
+        expired_session = SessionPrimitivesMother.expired()
+        self._should_find_session(expired_session)
+        self._clock.should_generate(DatetimeUtcPrimitivesMother.now())
+
+        await async_expect(lambda: self._refresher.execute(refresh_token=expired_session["refresh_token"])).to(
+            raise_error(SessionExpired)
+        )
 
     async def test_should_reject_token_that_was_never_issued(self) -> None:
         self._should_not_find_issued_session()
