@@ -15,7 +15,7 @@ class TestRefreshSession:
 
     async def _when_a_new_refresh_token_is_requested(self, client: AsyncClient) -> None:
         unknown_refresh_token = "unknown-refresh-token"
-        await client.post(
+        self._response = await client.post(
             f"{self._ROUTE_PATH}/refresh",
             json={"refresh_token": unknown_refresh_token},
         )
