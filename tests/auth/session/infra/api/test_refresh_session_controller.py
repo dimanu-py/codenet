@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock
 import pytest
 from expects import equal, expect
 
-from src.auth.session.application.session_refresher import RefreshTokenExpired, RefreshTokenNotFound, SessionRefresher
+from src.auth.session.application.session_refresher import SessionExpired, SessionRefresher, SessionNotFound
 from src.auth.session.infra.api.refresh_session_controller import RefreshSessionController
 
 
@@ -15,7 +15,7 @@ class TestRefreshSessionController:
     async def test_should_return_401_when_the_refresh_token_has_expired(self) -> None:
         refresher = AsyncMock(spec=SessionRefresher)
         controller = RefreshSessionController(refresher)
-        refresher.execute.side_effect = RefreshTokenExpired
+        refresher.execute.side_effect = SessionExpired
 
         self._response = await controller.refresh(refresh_token="expired-refresh-token")
 
@@ -24,7 +24,7 @@ class TestRefreshSessionController:
     async def test_should_return_401_when_refresh_token_was_never_issued(self) -> None:
         refresher = AsyncMock(spec=SessionRefresher)
         controller = RefreshSessionController(use_case=refresher)
-        refresher.execute.side_effect = RefreshTokenNotFound
+        refresher.execute.side_effect = SessionNotFound
 
         self._response = await controller.refresh(refresh_token="unknown-refresh-token")
 

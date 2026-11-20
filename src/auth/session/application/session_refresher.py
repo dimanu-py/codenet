@@ -10,13 +10,16 @@ class SessionRefresher:
     async def execute(self, refresh_token: str) -> dict:
         existing_refresh_token = await self._repository.search(SessionRefreshToken(refresh_token))
         existing_refresh_token.unwrap_or_raise(RefreshTokenNotFound)
+    async def execute(self, refresh_token: str) -> Session:
+        existing_session = await self._repository.search(SessionRefreshToken(refresh_token))
+        session = existing_session.unwrap_or_raise(SessionNotFound)
 
 
-class RefreshTokenNotFound(NotFoundError):
+class SessionNotFound(NotFoundError):
     def __init__(self) -> None:
-        super().__init__(message="Refresh token not found")
+        super().__init__(message="Session to refresh not found")
 
 
-class RefreshTokenExpired(DomainValidationError):
+class SessionExpired(DomainValidationError):
     def __init__(self) -> None:
-        super().__init__(message="The refresh token has expired")
+        super().__init__(message="The session has expired")
