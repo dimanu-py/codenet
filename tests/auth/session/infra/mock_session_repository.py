@@ -28,3 +28,6 @@ class MockSessionRepository(SessionRepository):
 
     def should_search_and_find(self, session: SessionPrimitives) -> None:
         self._mock_search.return_value = Optional.of(Session(**session))
+
+    def should_have_searched(self, refresh_token: str) -> None:
+        self._mock_search.assert_awaited_once_with(SessionRefreshToken(refresh_token))

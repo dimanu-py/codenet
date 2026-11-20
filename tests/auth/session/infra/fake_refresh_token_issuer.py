@@ -13,4 +13,4 @@ class FakeRefreshTokenIssuer(RefreshTokenIssuer):
 
     @override
     def hash(self, plain_token: str) -> str:
-        return self._raw_refresh_token
+        return f"{self._raw_refresh_token}:{plain_token}"
