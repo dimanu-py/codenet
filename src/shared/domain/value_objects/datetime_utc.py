@@ -24,3 +24,6 @@ class DatetimeUtc(ValueObject[datetime]):
             raise DomainValidationError(
                 message=f"Value '{self._value}' must have UTC timezone",
             )
+
+    def __lt__(self, other: "DatetimeUtc") -> bool:
+        return self._value < other._value
