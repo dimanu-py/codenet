@@ -1,6 +1,6 @@
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.auth.session.domain.session_repository import SessionRepository
-from src.shared.domain.exceptions.domain_error import NotFoundError
+from src.shared.domain.exceptions.domain_error import DomainValidationError, NotFoundError
 
 
 class SessionRefresher:
@@ -15,3 +15,8 @@ class SessionRefresher:
 class RefreshTokenNotFound(NotFoundError):
     def __init__(self) -> None:
         super().__init__(message="Refresh token not found")
+
+
+class RefreshTokenExpired(DomainValidationError):
+    def __init__(self) -> None:
+        super().__init__(message="The refresh token has expired")
