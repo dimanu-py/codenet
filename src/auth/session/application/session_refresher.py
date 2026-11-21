@@ -1,5 +1,6 @@
 from src.auth.session.application.session_authenticator import SessionToken
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
+from src.auth.session.domain.session import Session
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.auth.session.domain.session_repository import SessionRepository
 from src.shared.domain.clock import Clock
@@ -22,25 +23,34 @@ class SessionRefresher:
         self._id_generator = id_generator
 
     async def execute(self, refresh_token: str) -> SessionToken:
-        hashed_refresh_token = self._issuer.hash(refresh_token)
-        existing_session = await self._repository.search(SessionRefreshToken(hashed_refresh_token))
-        session = existing_session.unwrap_or_raise(SessionNotFound)
-        now = self._clock.now()
-        if session.is_expired(at=DatetimeUtc(now)):
-            raise SessionExpired()
-        new_refresh_token = self._issuer.generate()
-        session.refresh(
-            session_id=self._id_generator.random(),
-            refresh_token=self._issuer.hash(new_refresh_token),
-            created_at=now,
-        )
-        await self._repository.save(session)
+        previous_session = await self._ensure_previous_session_exists_and_is_active(refresh_token)
+        new_refresh_token = self._issue_new_refresh_token()
+        await self._refresh_and_store_new_session(new_refresh_token, previous_session)
         return SessionToken(
             access_token="",
             token_type="Bearer",
             expires_in="",
             refresh_token=new_refresh_token,
         )
+
+    async def _refresh_and_store_new_session(self, new_refresh_token: str, previous_session: Session):
+        previous_session.refresh(
+            session_id=self._id_generator.random(),
+            refresh_token=self._issuer.hash(new_refresh_token),
+            created_at=self._clock.now(),
+        )
+        await self._repository.save(previous_session)
+
+    def _issue_new_refresh_token(self) -> str:
+        return self._issuer.generate()
+
+    async def _ensure_previous_session_exists_and_is_active(self, incoming_refresh_token: str) -> Session:
+        hashed_refresh_token = self._issuer.hash(incoming_refresh_token)
+        previous_session = await self._repository.search(SessionRefreshToken(hashed_refresh_token))
+        session = previous_session.unwrap_or_raise(SessionNotFound)
+        if session.is_expired(at=DatetimeUtc(self._clock.now())):
+            raise SessionExpired()
+        return session
 
 
 class SessionNotFound(NotFoundError):
