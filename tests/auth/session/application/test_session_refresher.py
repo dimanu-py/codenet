@@ -1,11 +1,14 @@
 from datetime import timedelta
 
 import pytest
+from expects import expect
+from expects.matchers.built_in import have_keys
 
 from src.auth.session.application.session_refresher import SessionExpired, SessionNotFound, SessionRefresher
 from src.auth.session.domain.session import SessionPrimitives
 from tests.auth.session.domain.mothers.session_id_primitives_mother import SessionIdPrimitivesMother
 from tests.auth.session.domain.mothers.session_primitives_mother import SessionPrimitivesMother
+from tests.auth.session.infra.fake_access_token_issuer import FakeAccessTokenIssuer
 from tests.auth.session.infra.fake_refresh_token_issuer import FakeRefreshTokenIssuer
 from tests.auth.session.infra.mock_session_repository import MockSessionRepository
 from tests.shared.domain.mothers.datetime_utc_primitives_mother import DatetimeUtcPrimitivesMother
@@ -21,6 +24,11 @@ class TestSessionRefresher:
     _PREVIOUS_SESSION = SessionPrimitivesMother.active()
     _REFRESHED_SESSION_ID = SessionIdPrimitivesMother.any()
     _NOW = DatetimeUtcPrimitivesMother.dummy()
+    _REFRESHED_ACCESS_TOKEN = {
+        "access_token": "ee9c873b-3ec4-4ece-8fe7-4eb8734cacde",
+        "token_type": "bearer",
+        "expires_in": 3600,
+    }
 
     def setup_method(self) -> None:
         self._repository = MockSessionRepository()
@@ -32,6 +40,7 @@ class TestSessionRefresher:
             clock=self._clock,
             refresh_token_issuer=self._issuer,
             id_generator=self._id_generator,
+            access_token_issuer=FakeAccessTokenIssuer(self._REFRESHED_ACCESS_TOKEN),
         )
 
     async def test_should_hash_incoming_refresh_token_to_search(self) -> None:
@@ -60,6 +69,15 @@ class TestSessionRefresher:
             expires_at=self._NOW + timedelta(days=self._SESSION_EXPIRATION_TTL_DAYS),
         )
         self._should_have_saved_session(session)
+
+    async def test_should_issue_a_new_access_token(self) -> None:
+        self._should_find_session(self._PREVIOUS_SESSION)
+        self._should_get_current_time()
+        self._should_generate_new_session_id()
+
+        refreshed_token = await self._refresher.execute(refresh_token="an-incoming-refresh-token")
+
+        expect(refreshed_token).to(have_keys(self._REFRESHED_ACCESS_TOKEN))
 
     async def test_should_reject_expired_token(self) -> None:
         expired_session = SessionPrimitivesMother.expired()

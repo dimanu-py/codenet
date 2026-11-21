@@ -47,9 +47,13 @@ class Session(AggregateRoot):
         self._created_at = SessionCreatedAt(created_at)
         self._expires_at = SessionExpiresAt(created_at + timedelta(days=self._EXPIRATION_TTL_DAYS))
 
+    def is_expired(self, at: DatetimeUtc) -> bool:
+        return self._expires_at.is_expired_at(at)
+
     @property
     def refresh_token(self) -> SessionRefreshToken:
         return self._refresh_token
 
-    def is_expired(self, at: DatetimeUtc) -> bool:
-        return self._expires_at.is_expired_at(at)
+    @property
+    def account_id(self) -> SessionAccountId:
+        return self._account_id

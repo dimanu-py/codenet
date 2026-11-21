@@ -1,4 +1,5 @@
 from src.auth.session.application.session_authenticator import SessionToken
+from src.auth.session.domain.access_token_issuer import AccessTokenIssuer
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.session.domain.session import Session
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
@@ -16,22 +17,26 @@ class SessionRefresher:
         clock: Clock,
         refresh_token_issuer: RefreshTokenIssuer,
         id_generator: UuidGenerator,
+        access_token_issuer: AccessTokenIssuer,
     ) -> None:
         self._repository = session_repository
         self._clock = clock
         self._issuer = refresh_token_issuer
         self._id_generator = id_generator
+        self._access_token_issuer = access_token_issuer
 
     async def execute(self, refresh_token: str) -> SessionToken:
         previous_session = await self._ensure_previous_session_exists_and_is_active(refresh_token)
         new_refresh_token = self._issue_new_refresh_token()
         await self._refresh_and_store_new_session(new_refresh_token, previous_session)
+        refreshed_access_token = self._issue_new_access_token(previous_session)
         return SessionToken(
-            access_token="",
-            token_type="Bearer",
-            expires_in="",
+            **refreshed_access_token,
             refresh_token=new_refresh_token,
         )
+
+    def _issue_new_access_token(self, previous_session: Session) -> dict:
+        return self._access_token_issuer.generate_token(previous_session.account_id.value)
 
     async def _refresh_and_store_new_session(self, new_refresh_token: str, previous_session: Session):
         previous_session.refresh(

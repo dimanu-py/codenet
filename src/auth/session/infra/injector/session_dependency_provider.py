@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.auth.account.domain.account_repository import AccountRepository
 from src.auth.session.application.session_authenticator import SessionAuthenticator
 from src.auth.session.application.session_refresher import SessionRefresher
+from src.auth.session.domain.access_token_issuer import AccessTokenIssuer
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.session.domain.session_repository import SessionRepository
 from src.auth.session.infra.api.authenticate_session_controller import AuthenticateSessionController
@@ -27,21 +28,25 @@ class SessionDependencyProvider(Provider):
         return HmacRefreshTokenIssuer(settings=settings.refresh_token)
 
     @provide
+    def access_token_issuer(self, settings: Settings) -> AccessTokenIssuer:
+        return JwtAccessTokenIssuer(settings=settings.jwt)
+
+    @provide
     def session_repository(self, session: AsyncSession) -> SessionRepository:
         return PostgresSessionRepository(session=session)
 
     @provide
     def authenticate_session_controller(
         self,
-        settings: Settings,
         account_repository: AccountRepository,
+        access_token_issuer: AccessTokenIssuer,
         refresh_token_issuer: RefreshTokenIssuer,
         session_repository: SessionRepository,
     ) -> AuthenticateSessionController:
         return AuthenticateSessionController(
             use_case=SessionAuthenticator(
                 password_verifier=ArgonPasswordManager(),
-                access_token_issuer=JwtAccessTokenIssuer(settings=settings.jwt),
+                access_token_issuer=access_token_issuer,
                 account_repository=account_repository,
                 refresh_token_issuer=refresh_token_issuer,
                 session_repository=session_repository,
@@ -52,10 +57,17 @@ class SessionDependencyProvider(Provider):
 
     @provide
     def refresh_session_controller(
-        self, session_repository: SessionRepository, refresh_token_issuer: RefreshTokenIssuer
+        self,
+        session_repository: SessionRepository,
+        refresh_token_issuer: RefreshTokenIssuer,
+        access_token_issuer: AccessTokenIssuer,
     ) -> RefreshSessionController:
         return RefreshSessionController(
             use_case=SessionRefresher(
-                session_repository=session_repository, clock=DatetimeClock(), refresh_token_issuer=refresh_token_issuer
+                session_repository=session_repository,
+                clock=DatetimeClock(),
+                id_generator=NativeUuidGenerator(),
+                refresh_token_issuer=refresh_token_issuer,
+                access_token_issuer=access_token_issuer,
             ),
         )
