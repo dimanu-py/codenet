@@ -60,8 +60,8 @@ class TestSessionAuthenticator:
         self, identification: str
     ) -> None:
         self._should_find_signed_up_account()
-        self._clock.should_generate(self._ANY_TIME)
-        self._id_generator.should_generate(self._A_SESSION_ID)
+        self._should_generate_creation_time()
+        self._should_generate_session_id()
 
         issued_token = await self._authenticator.execute(
             identification=identification, password=self._EXISTING_ACCOUNT["password"]
@@ -80,8 +80,8 @@ class TestSessionAuthenticator:
         self, identification: str
     ) -> None:
         self._should_find_signed_up_account()
-        self._clock.should_generate(self._ANY_TIME)
-        self._id_generator.should_generate(self._A_SESSION_ID)
+        self._should_generate_creation_time()
+        self._should_generate_session_id()
 
         issued_token = await self._authenticator.execute(
             identification=identification, password=self._EXISTING_ACCOUNT["password"]
@@ -91,8 +91,8 @@ class TestSessionAuthenticator:
 
     async def test_should_store_session_with_refresh_token(self) -> None:
         self._should_find_signed_up_account()
-        self._clock.should_generate(self._ANY_TIME)
-        self._id_generator.should_generate(self._A_SESSION_ID)
+        self._should_generate_creation_time()
+        self._should_generate_session_id()
 
         issued_token = await self._authenticator.execute(
             identification=self._EXISTING_ACCOUNT["email"], password=self._EXISTING_ACCOUNT["password"]
@@ -109,8 +109,8 @@ class TestSessionAuthenticator:
 
     async def test_should_issue_token_using_account_id_instead_of_login_identification(self) -> None:
         self._should_find_signed_up_account()
-        self._clock.should_generate(self._ANY_TIME)
-        self._id_generator.should_generate(self._A_SESSION_ID)
+        self._should_generate_creation_time()
+        self._should_generate_session_id()
 
         await self._authenticator.execute(
             identification=self._EXISTING_ACCOUNT["email"], password=self._EXISTING_ACCOUNT["password"]
@@ -143,3 +143,9 @@ class TestSessionAuthenticator:
 
     def _should_have_saved_session(self, session: SessionPrimitives) -> None:
         self._session_repository.should_have_saved(session)
+
+    def _should_generate_creation_time(self) -> None:
+        self._clock.should_generate(self._ANY_TIME)
+
+    def _should_generate_session_id(self) -> None:
+        self._id_generator.should_generate(self._A_SESSION_ID)
