@@ -33,12 +33,12 @@ class TestSessionRefresher:
     def setup_method(self) -> None:
         self._repository = MockSessionRepository()
         self._clock = MockClock()
-        self._issuer = FakeRefreshTokenIssuer(raw_token="any-token")
+        self._refresh_token_issuer = FakeRefreshTokenIssuer(raw_token="any-token")
         self._id_generator = MockUuidGenerator()
         self._refresher = SessionRefresher(
             session_repository=self._repository,
             clock=self._clock,
-            refresh_token_issuer=self._issuer,
+            refresh_token_issuer=self._refresh_token_issuer,
             id_generator=self._id_generator,
             access_token_issuer=FakeAccessTokenIssuer(self._REFRESHED_ACCESS_TOKEN),
         )
@@ -51,7 +51,7 @@ class TestSessionRefresher:
 
         await self._refresher.execute(refresh_token=incoming_refresh_token)
 
-        hashed_incoming_refresh_token = self._issuer.hash(incoming_refresh_token)
+        hashed_incoming_refresh_token = self._refresh_token_issuer.hash(incoming_refresh_token)
         self._should_have_searched_with_hashed_refresh_token(hashed_incoming_refresh_token)
 
     async def test_should_generate_a_refreshed_session(self) -> None:
@@ -64,7 +64,7 @@ class TestSessionRefresher:
         session = SessionPrimitives(
             id=self._REFRESHED_SESSION_ID,
             account_id=self._PREVIOUS_SESSION["account_id"],
-            refresh_token=self._issuer.hash(refreshed_token["refresh_token"]),
+            refresh_token=self._refresh_token_issuer.hash(refreshed_token["refresh_token"]),
             created_at=self._NOW,
             expires_at=self._NOW + timedelta(days=self._SESSION_EXPIRATION_TTL_DAYS),
         )
