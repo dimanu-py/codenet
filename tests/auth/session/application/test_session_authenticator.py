@@ -38,11 +38,12 @@ class TestSessionAuthenticator:
         self._session_repository = MockSessionRepository()
         self._clock = MockClock()
         self._id_generator = MockUuidGenerator()
+        self._refresh_token_issuer = FakeRefreshTokenIssuer(self._A_REFRESH_TOKEN)
         self._authenticator = SessionAuthenticator(
             password_verifier=FakePasswordManager(),
             access_token_issuer=self._access_token_issuer,
             account_repository=self._account_repository,
-            refresh_token_issuer=FakeRefreshTokenIssuer(self._A_REFRESH_TOKEN),
+            refresh_token_issuer=self._refresh_token_issuer,
             session_repository=self._session_repository,
             clock=self._clock,
             id_generator=self._id_generator,
@@ -100,7 +101,7 @@ class TestSessionAuthenticator:
         session = SessionPrimitives(
             id=self._A_SESSION_ID,
             account_id=self._EXISTING_ACCOUNT["id"],
-            refresh_token=issued_token["refresh_token"],
+            refresh_token=self._refresh_token_issuer.hash(issued_token["refresh_token"]),
             created_at=self._ANY_TIME,
             expires_at=self._ANY_TIME + timedelta(days=self._SESSION_EXPIRATION_TTL_DAYS),
         )
