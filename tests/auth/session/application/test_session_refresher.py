@@ -18,6 +18,9 @@ from tests.shared.infra.mock_uuid_generator import MockUuidGenerator
 @pytest.mark.asyncio
 class TestSessionRefresher:
     _SESSION_EXPIRATION_TTL_DAYS = 30
+    _PREVIOUS_SESSION = SessionPrimitivesMother.active()
+    _REFRESHED_SESSION_ID = SessionIdPrimitivesMother.any()
+    _NOW = DatetimeUtcPrimitivesMother.dummy()
 
     def setup_method(self) -> None:
         self._repository = MockSessionRepository()
@@ -32,10 +35,9 @@ class TestSessionRefresher:
         )
 
     async def test_should_hash_incoming_refresh_token_to_search(self) -> None:
-        previous_session = SessionPrimitivesMother.dummy()
-        self._should_find_session(previous_session)
-        self._clock.should_generate(previous_session["expires_at"])
-        self._id_generator.should_generate(SessionIdPrimitivesMother.any())
+        self._should_find_session(self._PREVIOUS_SESSION)
+        self._should_get_current_time()
+        self._should_generate_new_session_id()
         incoming_refresh_token = "an-incoming-refresh-token"
 
         await self._refresher.execute(refresh_token=incoming_refresh_token)
@@ -44,27 +46,25 @@ class TestSessionRefresher:
         self._should_have_searched_with_hashed_refresh_token(hashed_incoming_refresh_token)
 
     async def test_should_generate_a_refreshed_session(self) -> None:
-        previous_session = SessionPrimitivesMother.dummy()
-        self._should_find_session(previous_session)
-        self._clock.should_generate(previous_session["expires_at"])
-        new_session_id = SessionIdPrimitivesMother.any()
-        self._id_generator.should_generate(new_session_id)
+        self._should_find_session(self._PREVIOUS_SESSION)
+        self._should_get_current_time()
+        self._should_generate_new_session_id()
 
         refreshed_token = await self._refresher.execute(refresh_token="an-incoming-refresh-token")
 
         session = SessionPrimitives(
-            id=new_session_id,
-            account_id=previous_session["account_id"],
+            id=self._REFRESHED_SESSION_ID,
+            account_id=self._PREVIOUS_SESSION["account_id"],
             refresh_token=self._issuer.hash(refreshed_token["refresh_token"]),
-            created_at=DatetimeUtcPrimitivesMother.dummy(),
-            expires_at=DatetimeUtcPrimitivesMother.dummy() + timedelta(days=self._SESSION_EXPIRATION_TTL_DAYS),
+            created_at=self._NOW,
+            expires_at=self._NOW + timedelta(days=self._SESSION_EXPIRATION_TTL_DAYS),
         )
         self._should_have_saved_session(session)
 
     async def test_should_reject_expired_token(self) -> None:
         expired_session = SessionPrimitivesMother.expired()
         self._should_find_session(expired_session)
-        self._clock.should_generate(DatetimeUtcPrimitivesMother.now())
+        self._clock.should_generate(DatetimeUtcPrimitivesMother.future())
 
         await async_expect(lambda: self._refresher.execute(refresh_token=expired_session["refresh_token"])).to(
             raise_error(SessionExpired)
@@ -88,3 +88,9 @@ class TestSessionRefresher:
 
     def _should_have_saved_session(self, session: SessionPrimitives) -> None:
         self._repository.should_have_saved(session)
+
+    def _should_get_current_time(self) -> None:
+        self._clock.should_generate(self._NOW)
+
+    def _should_generate_new_session_id(self) -> None:
+        self._id_generator.should_generate(self._REFRESHED_SESSION_ID)

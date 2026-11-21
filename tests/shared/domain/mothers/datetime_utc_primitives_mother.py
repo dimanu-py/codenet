@@ -8,8 +8,8 @@ class DatetimeUtcPrimitivesMother:
 
     @classmethod
     def past(cls) -> datetime:
-        return datetime.now(tz=UTC) - timedelta(days=1)
+        return cls.dummy() - timedelta(days=1)
 
     @classmethod
-    def now(cls) -> datetime:
-        return datetime.now(tz=UTC)
+    def future(cls) -> datetime:
+        return cls.dummy() + timedelta(days=1)

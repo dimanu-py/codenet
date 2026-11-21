@@ -25,3 +25,13 @@ class SessionPrimitivesMother:
             created_at=DatetimeUtcPrimitivesMother.dummy(),
             expires_at=DatetimeUtcPrimitivesMother.past(),
         )
+
+    @staticmethod
+    def active() -> SessionPrimitives:
+        return SessionPrimitives(
+            id=SessionIdPrimitivesMother.any(),
+            account_id=StringUuidPrimitivesMother.any(),
+            refresh_token="an_active_refresh_token",
+            created_at=DatetimeUtcPrimitivesMother.dummy(),
+            expires_at=DatetimeUtcPrimitivesMother.future(),
+        )
