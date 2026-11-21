@@ -79,7 +79,7 @@ class TestSessionRefresher:
 
         expect(refreshed_token).to(have_keys(self._REFRESHED_ACCESS_TOKEN))
 
-    async def test_should_reject_expired_token(self) -> None:
+    async def test_should_reject_expired_session(self) -> None:
         expired_session = SessionPrimitivesMother.expired()
         self._should_find_session(expired_session)
         self._clock.should_generate(DatetimeUtcPrimitivesMother.future())
@@ -88,7 +88,7 @@ class TestSessionRefresher:
             raise_error(SessionExpired)
         )
 
-    async def test_should_reject_token_that_was_never_issued(self) -> None:
+    async def test_should_reject_session_that_was_never_issued(self) -> None:
         self._should_not_find_issued_session()
 
         await async_expect(lambda: self._refresher.execute(refresh_token="unknown-refresh-token")).to(
