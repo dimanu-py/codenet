@@ -104,6 +104,8 @@ class TestSessionAuthenticator:
             refresh_token=self._refresh_token_issuer.hash(issued_token["refresh_token"]),
             created_at=self._ANY_TIME,
             expires_at=self._ANY_TIME + timedelta(days=self._SESSION_EXPIRATION_TTL_DAYS),
+            revoked_at=None,
+            previous_session_id=None,
         )
         self._should_have_saved_session(session)
 

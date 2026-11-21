@@ -14,6 +14,8 @@ class SessionPrimitivesMother:
             refresh_token="a_refresh_token",
             created_at=DatetimeUtcPrimitivesMother.dummy(),
             expires_at=DatetimeUtcPrimitivesMother.dummy(),
+            revoked_at=None,
+            previous_session_id=None,
         )
 
     @staticmethod
@@ -24,6 +26,8 @@ class SessionPrimitivesMother:
             refresh_token="an_expired_refresh_token",
             created_at=DatetimeUtcPrimitivesMother.dummy(),
             expires_at=DatetimeUtcPrimitivesMother.past(),
+            revoked_at=None,
+            previous_session_id=None,
         )
 
     @staticmethod
@@ -34,4 +38,6 @@ class SessionPrimitivesMother:
             refresh_token="an_active_refresh_token",
             created_at=DatetimeUtcPrimitivesMother.dummy(),
             expires_at=DatetimeUtcPrimitivesMother.future(),
+            revoked_at=None,
+            previous_session_id=None,
         )

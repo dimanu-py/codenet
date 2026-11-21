@@ -17,19 +17,30 @@ class SessionPrimitives(TypedDict):
     refresh_token: str
     expires_at: datetime
     created_at: datetime
+    revoked_at: datetime | None
+    previous_session_id: str | None
 
 
 class Session(AggregateRoot):
     _EXPIRATION_TTL_DAYS = 30
 
     def __init__(
-        self, id: str, account_id: str, refresh_token: str, expires_at: datetime, created_at: datetime
+        self,
+        id: str,
+        account_id: str,
+        refresh_token: str,
+        expires_at: datetime,
+        created_at: datetime,
+        revoked_at: datetime | None,
+        previous_session_id: str | None,
     ) -> None:
         self._id = SessionId(id)
         self._account_id = SessionAccountId(account_id)
         self._refresh_token = SessionRefreshToken(refresh_token)
         self._expires_at = SessionExpiresAt(expires_at)
         self._created_at = SessionCreatedAt(created_at)
+        self._revoked_at = revoked_at
+        self._previous_session_id = previous_session_id
 
     @classmethod
     def start(cls, session_id: str, account_id: str, refresh_token: str, created_at: datetime) -> Self:
@@ -39,6 +50,8 @@ class Session(AggregateRoot):
             refresh_token=refresh_token,
             expires_at=created_at + timedelta(days=cls._EXPIRATION_TTL_DAYS),
             created_at=created_at,
+            revoked_at=None,
+            previous_session_id=None,
         )
 
     def refresh(self, session_id: str, refresh_token: str, created_at: datetime) -> None:

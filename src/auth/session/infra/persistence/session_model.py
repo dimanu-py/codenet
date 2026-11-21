@@ -16,6 +16,8 @@ class SessionModel(Base):
     refresh_token: Mapped[str] = mapped_column(String, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    previous_session_id: Mapped[str] = mapped_column(UUID(as_uuid=False), nullable=True)
 
     @classmethod
     def from_domain(cls, session: Session) -> Self:
@@ -28,4 +30,6 @@ class SessionModel(Base):
             refresh_token=self.refresh_token,
             created_at=self.created_at,
             expires_at=self.expires_at,
+            revoked_at=self.revoked_at,
+            previous_session_id=self.previous_session_id,
         )
