@@ -7,7 +7,6 @@ from src.auth.session.domain.session_repository import SessionRepository
 from src.shared.domain.clock import Clock
 from src.shared.domain.exceptions.domain_error import DomainValidationError, NotFoundError
 from src.shared.domain.uuid_generator import UuidGenerator
-from src.shared.domain.value_objects.datetime_utc import DatetimeUtc
 
 
 class SessionRefresher:
@@ -59,7 +58,7 @@ class SessionRefresher:
         hashed_refresh_token = self._issuer.hash(incoming_refresh_token)
         previous_session = await self._repository.search(SessionRefreshToken(hashed_refresh_token))
         session = previous_session.unwrap_or_raise(SessionNotFound)
-        if session.is_expired(at=DatetimeUtc(self._clock.now())):
+        if session.is_expired(at=self._clock.now()):
             raise SessionExpired()
         return session
 

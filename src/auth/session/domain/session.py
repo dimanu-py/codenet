@@ -67,8 +67,8 @@ class Session(AggregateRoot):
             previous_session_id=previous_session._id.value,
         )
 
-    def is_expired(self, at: DatetimeUtc) -> bool:
-        return self._expires_at.is_expired_at(at)
+    def is_expired(self, at: datetime) -> bool:
+        return self._expires_at.is_expired_at(DatetimeUtc(at))
 
     def revoke(self, at: datetime) -> None:
         self._revoked_at = SessionRevokedAt(at)
