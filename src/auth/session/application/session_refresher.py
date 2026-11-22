@@ -38,13 +38,14 @@ class SessionRefresher:
     def _issue_new_access_token(self, previous_session: Session) -> dict:
         return self._access_token_issuer.generate_token(previous_session.account_id.value)
 
-    async def _refresh_and_store_new_session(self, new_refresh_token: str, previous_session: Session):
-        previous_session.refresh(
+    async def _refresh_and_store_new_session(self, new_refresh_token: str, previous_session: Session) -> None:
+        refreshed_session = Session.refresh(
+            previous_session=previous_session,
             session_id=self._id_generator.random(),
             refresh_token=self._issuer.hash(new_refresh_token),
             created_at=self._clock.now(),
         )
-        await self._repository.save(previous_session)
+        await self._repository.save(refreshed_session)
 
     def _issue_new_refresh_token(self) -> str:
         return self._issuer.generate()

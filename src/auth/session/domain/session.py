@@ -54,11 +54,17 @@ class Session(AggregateRoot):
             previous_session_id=None,
         )
 
-    def refresh(self, session_id: str, refresh_token: str, created_at: datetime) -> None:
-        self._id = SessionId(session_id)
-        self._refresh_token = SessionRefreshToken(refresh_token)
-        self._created_at = SessionCreatedAt(created_at)
-        self._expires_at = SessionExpiresAt(created_at + timedelta(days=self._EXPIRATION_TTL_DAYS))
+    @classmethod
+    def refresh(cls, previous_session: Self, session_id: str, refresh_token: str, created_at: datetime) -> Self:
+        return cls(
+            id=session_id,
+            account_id=previous_session._account_id.value,
+            refresh_token=refresh_token,
+            created_at=created_at,
+            expires_at=created_at + timedelta(days=cls._EXPIRATION_TTL_DAYS),
+            revoked_at=None,
+            previous_session_id=previous_session._id.value,
+        )
 
     def is_expired(self, at: DatetimeUtc) -> bool:
         return self._expires_at.is_expired_at(at)

@@ -67,6 +67,8 @@ class TestSessionRefresher:
             refresh_token=self._refresh_token_issuer.hash(refreshed_token["refresh_token"]),
             created_at=self._NOW,
             expires_at=self._NOW + timedelta(days=self._SESSION_EXPIRATION_TTL_DAYS),
+            revoked_at=None,
+            previous_session_id=self._PREVIOUS_SESSION["id"],
         )
         self._should_have_saved_session(session)
 
