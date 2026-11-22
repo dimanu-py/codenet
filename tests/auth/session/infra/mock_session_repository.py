@@ -21,7 +21,7 @@ class MockSessionRepository(SessionRepository):
         return await self._mock_search(refresh_token)
 
     def should_have_saved(self, session: SessionPrimitives) -> None:
-        self._mock_save.assert_awaited_once_with(Session(**session))
+        self._mock_save.assert_any_await(Session(**session))
 
     def should_not_find_session(self) -> None:
         self._mock_search.return_value = Optional.empty()

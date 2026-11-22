@@ -8,6 +8,7 @@ from src.auth.session.domain.session_created_at import SessionCreatedAt
 from src.auth.session.domain.session_expires_at import SessionExpiresAt
 from src.auth.session.domain.session_id import SessionId
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
+from src.auth.session.domain.session_revoked_at import SessionRevokedAt
 from src.shared.domain.value_objects.datetime_utc import DatetimeUtc
 
 
@@ -39,7 +40,7 @@ class Session(AggregateRoot):
         self._refresh_token = SessionRefreshToken(refresh_token)
         self._expires_at = SessionExpiresAt(expires_at)
         self._created_at = SessionCreatedAt(created_at)
-        self._revoked_at = revoked_at
+        self._revoked_at = SessionRevokedAt(revoked_at) if revoked_at else None
         self._previous_session_id = previous_session_id
 
     @classmethod
@@ -68,6 +69,9 @@ class Session(AggregateRoot):
 
     def is_expired(self, at: DatetimeUtc) -> bool:
         return self._expires_at.is_expired_at(at)
+
+    def revoke(self, at: datetime) -> None:
+        self._revoked_at = SessionRevokedAt(at)
 
     @property
     def refresh_token(self) -> SessionRefreshToken:

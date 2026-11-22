@@ -27,6 +27,7 @@ class SessionRefresher:
 
     async def execute(self, refresh_token: str) -> SessionToken:
         previous_session = await self._ensure_previous_session_exists_and_is_active(refresh_token)
+        await self._revoke_session(previous_session)
         new_refresh_token = self._issue_new_refresh_token()
         await self._refresh_and_store_new_session(new_refresh_token, previous_session)
         refreshed_access_token = self._issue_new_access_token(previous_session)
@@ -46,6 +47,10 @@ class SessionRefresher:
             created_at=self._clock.now(),
         )
         await self._repository.save(refreshed_session)
+
+    async def _revoke_session(self, session: Session) -> None:
+        session.revoke(at=self._clock.now())
+        await self._repository.save(session)
 
     def _issue_new_refresh_token(self) -> str:
         return self._issuer.generate()

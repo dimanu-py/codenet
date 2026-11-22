@@ -72,6 +72,24 @@ class TestSessionRefresher:
         )
         self._should_have_saved_session(session)
 
+    async def test_should_revoke_previous_session(self) -> None:
+        self._should_find_session(self._PREVIOUS_SESSION)
+        self._should_get_current_time()
+        self._should_generate_new_session_id()
+
+        await self._refresher.execute(refresh_token="an-incoming-refresh-token")
+
+        revoked_session = SessionPrimitives(
+            id=self._PREVIOUS_SESSION["id"],
+            account_id=self._PREVIOUS_SESSION["account_id"],
+            refresh_token=self._PREVIOUS_SESSION["refresh_token"],
+            created_at=self._PREVIOUS_SESSION["created_at"],
+            expires_at=self._PREVIOUS_SESSION["expires_at"],
+            revoked_at=self._NOW,
+            previous_session_id=None,
+        )
+        self._should_have_saved_session(revoked_session)
+
     async def test_should_issue_a_new_access_token(self) -> None:
         self._should_find_session(self._PREVIOUS_SESSION)
         self._should_get_current_time()
