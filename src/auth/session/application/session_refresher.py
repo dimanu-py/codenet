@@ -2,10 +2,11 @@ from src.auth.session.application.session_authenticator import SessionToken
 from src.auth.session.domain.access_token_issuer import AccessTokenIssuer
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.session.domain.session import Session
+from src.auth.session.domain.session_not_found import SessionNotFound
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.auth.session.domain.session_repository import SessionRepository
 from src.shared.domain.clock import Clock
-from src.shared.domain.exceptions.domain_error import DomainValidationError, NotFoundError
+from src.shared.domain.exceptions.domain_error import DomainValidationError
 from src.shared.domain.uuid_generator import UuidGenerator
 
 
@@ -63,11 +64,6 @@ class SessionRefresher:
         if session.is_revoked():
             raise SessionAlreadyRotated()
         return session
-
-
-class SessionNotFound(NotFoundError):
-    def __init__(self) -> None:
-        super().__init__(message="Session to refresh not found")
 
 
 class SessionExpired(DomainValidationError):

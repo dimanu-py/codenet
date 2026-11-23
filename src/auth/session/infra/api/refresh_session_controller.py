@@ -1,9 +1,9 @@
 from src.auth.session.application.session_refresher import (
     SessionAlreadyRotated,
     SessionExpired,
-    SessionNotFound,
     SessionRefresher,
 )
+from src.auth.session.domain.session_not_found import SessionNotFound
 from src.shared.infra.api.error_response import ErrorResponse, ResourceNotFoundError, UnauthorizedError
 from src.shared.infra.api.success_response import OkResponse, SuccessResponse
 

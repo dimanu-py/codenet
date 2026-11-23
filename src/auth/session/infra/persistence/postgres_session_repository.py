@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth.session.domain.session import Session
+from src.auth.session.domain.session_not_found import SessionNotFound
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.auth.session.domain.session_repository import SessionRepository
 from src.auth.session.infra.persistence.session_model import SessionModel
@@ -22,7 +23,11 @@ class PostgresSessionRepository(SessionRepository):
 
     @override
     async def update(self, session: Session) -> None:
-        raise NotImplementedError
+        stored_session = await self._session.get(SessionModel, session.id.value)
+        if stored_session is None:
+            raise SessionNotFound()
+        stored_session.update_from_domain(session)
+        await self._session.flush()
 
     @override
     async def search(self, refresh_token: SessionRefreshToken) -> Optional[Session]:

@@ -23,6 +23,15 @@ class SessionModel(Base):
     def from_domain(cls, session: Session) -> Self:
         return cls(**session.to_primitives())
 
+    def update_from_domain(self, session: Session) -> None:
+        primitives = session.to_primitives()
+        self.account_id = primitives["account_id"]
+        self.refresh_token = primitives["refresh_token"]
+        self.created_at = primitives["created_at"]
+        self.expires_at = primitives["expires_at"]
+        self.revoked_at = primitives["revoked_at"]
+        self.previous_session_id = primitives["previous_session_id"]
+
     def to_domain(self) -> Session:
         return Session(
             id=self.id,

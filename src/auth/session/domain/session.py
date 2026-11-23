@@ -83,3 +83,7 @@ class Session(AggregateRoot):
     @property
     def account_id(self) -> SessionAccountId:
         return self._account_id
+
+    @property
+    def id(self) -> SessionId:
+        return self._id
