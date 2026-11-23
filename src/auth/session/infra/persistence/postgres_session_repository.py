@@ -21,6 +21,10 @@ class PostgresSessionRepository(SessionRepository):
         await self._session.flush()
 
     @override
+    async def update(self, session: Session) -> None:
+        raise NotImplementedError
+
+    @override
     async def search(self, refresh_token: SessionRefreshToken) -> Optional[Session]:
         query = await self._session.execute(
             select(SessionModel).where(SessionModel.refresh_token == refresh_token.value)

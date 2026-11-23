@@ -49,7 +49,7 @@ class SessionRefresher:
 
     async def _revoke_session(self, session: Session) -> None:
         session.revoke(at=self._clock.now())
-        await self._repository.save(session)
+        await self._repository.update(session)
 
     def _issue_new_refresh_token(self) -> str:
         return self._issuer.generate()

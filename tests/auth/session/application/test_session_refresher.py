@@ -93,7 +93,7 @@ class TestSessionRefresher:
             revoked_at=self._NOW,
             previous_session_id=None,
         )
-        self._should_have_saved_session(revoked_session)
+        self._should_have_updated_session(revoked_session)
 
     async def test_should_issue_a_new_access_token(self) -> None:
         self._should_find_session(self._PREVIOUS_SESSION)
@@ -140,6 +140,9 @@ class TestSessionRefresher:
 
     def _should_have_saved_session(self, session: SessionPrimitives) -> None:
         self._repository.should_have_saved(session)
+
+    def _should_have_updated_session(self, session: SessionPrimitives) -> None:
+        self._repository.should_have_updated(session)
 
     def _should_get_current_time(self) -> None:
         self._clock.should_generate(self._NOW)
