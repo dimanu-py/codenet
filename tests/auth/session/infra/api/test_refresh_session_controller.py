@@ -4,7 +4,12 @@ import pytest
 from expects import equal, expect
 
 from src.auth.session.application.session_authenticator import SessionToken
-from src.auth.session.application.session_refresher import SessionExpired, SessionNotFound, SessionRefresher
+from src.auth.session.application.session_refresher import (
+    SessionAlreadyRotated,
+    SessionExpired,
+    SessionNotFound,
+    SessionRefresher,
+)
 from src.auth.session.infra.api.refresh_session_controller import RefreshSessionController
 
 
@@ -28,6 +33,13 @@ class TestRefreshSessionController:
         self._should_reject_expired_session()
 
         self._response = await self._controller.refresh(refresh_token="expired-refresh-token")
+
+        self._assert_contract_is_met_on_error(401)
+
+    async def test_should_return_401_when_the_refresh_token_was_already_rotated(self) -> None:
+        self._should_reject_already_rotated_session()
+
+        self._response = await self._controller.refresh(refresh_token="previous-refresh-token")
 
         self._assert_contract_is_met_on_error(401)
 
@@ -60,3 +72,6 @@ class TestRefreshSessionController:
 
     def _assert_contract_is_met_on_error(self, expected_status_code: int) -> None:
         expect(self._response.status).to(equal(expected_status_code))
+
+    def _should_reject_already_rotated_session(self) -> None:
+        self._refresher.execute.side_effect = SessionAlreadyRotated

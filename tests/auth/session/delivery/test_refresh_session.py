@@ -20,6 +20,12 @@ class TestRefreshSession:
         await self._when_a_never_issued_refresh_token_is_submitted(client)
         self._then_token_not_found_error_should_raise()
 
+    async def test_should_reject_an_already_rotated_refresh_token(self, client: AsyncClient) -> None:
+        previous_refresh_token = await self._given_a_refresh_token_was_issued_before(client)
+        await self._when_a_new_refresh_token_is_requested(client, refresh_token=previous_refresh_token)
+        await self._when_an_used_refresh_token_is_sent_again(client, refresh_token=previous_refresh_token)
+        self._then_invalid_token_error_should_raise()
+
     async def _given_a_refresh_token_was_issued_before(self, client: AsyncClient) -> str:
         account_id = AccountIdPrimitivesMother.any()
         await client.post(
@@ -41,6 +47,9 @@ class TestRefreshSession:
         return session.json()["data"]["refresh_token"]
 
     async def _when_a_new_refresh_token_is_requested(self, client: AsyncClient, *, refresh_token: str) -> None:
+        await self._submit_refresh_token(client, refresh_token=refresh_token)
+
+    async def _when_an_used_refresh_token_is_sent_again(self, client: AsyncClient, *, refresh_token: str) -> None:
         await self._submit_refresh_token(client, refresh_token=refresh_token)
 
     async def _when_a_never_issued_refresh_token_is_submitted(self, client: AsyncClient) -> None:

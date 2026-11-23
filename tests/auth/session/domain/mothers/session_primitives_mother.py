@@ -41,3 +41,15 @@ class SessionPrimitivesMother:
             revoked_at=None,
             previous_session_id=None,
         )
+
+    @staticmethod
+    def revoked() -> SessionPrimitives:
+        return SessionPrimitives(
+            id=SessionIdPrimitivesMother.any(),
+            account_id=StringUuidPrimitivesMother.any(),
+            refresh_token="a_revoked_token",
+            created_at=DatetimeUtcPrimitivesMother.dummy(),
+            expires_at=DatetimeUtcPrimitivesMother.future(),
+            revoked_at=DatetimeUtcPrimitivesMother.dummy(),
+            previous_session_id=None,
+        )

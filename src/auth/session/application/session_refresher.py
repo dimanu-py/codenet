@@ -60,6 +60,8 @@ class SessionRefresher:
         session = previous_session.unwrap_or_raise(SessionNotFound)
         if session.is_expired(at=self._clock.now()):
             raise SessionExpired()
+        if session.is_revoked():
+            raise SessionAlreadyRotated()
         return session
 
 
@@ -71,3 +73,8 @@ class SessionNotFound(NotFoundError):
 class SessionExpired(DomainValidationError):
     def __init__(self) -> None:
         super().__init__(message="The session has expired")
+
+
+class SessionAlreadyRotated(DomainValidationError):
+    def __init__(self) -> None:
+        super().__init__(message="Session has already been rotated")

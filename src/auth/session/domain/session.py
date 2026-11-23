@@ -73,6 +73,9 @@ class Session(AggregateRoot):
     def revoke(self, at: datetime) -> None:
         self._revoked_at = SessionRevokedAt(at)
 
+    def is_revoked(self) -> bool:
+        return False if self._revoked_at is None else True
+
     @property
     def refresh_token(self) -> SessionRefreshToken:
         return self._refresh_token

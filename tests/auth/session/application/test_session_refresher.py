@@ -4,7 +4,12 @@ import pytest
 from expects import expect
 from expects.matchers.built_in import have_keys
 
-from src.auth.session.application.session_refresher import SessionExpired, SessionNotFound, SessionRefresher
+from src.auth.session.application.session_refresher import (
+    SessionAlreadyRotated,
+    SessionExpired,
+    SessionNotFound,
+    SessionRefresher,
+)
 from src.auth.session.domain.session import SessionPrimitives
 from tests.auth.session.domain.mothers.session_id_primitives_mother import SessionIdPrimitivesMother
 from tests.auth.session.domain.mothers.session_primitives_mother import SessionPrimitivesMother
@@ -114,6 +119,15 @@ class TestSessionRefresher:
         await async_expect(lambda: self._refresher.execute(refresh_token="unknown-refresh-token")).to(
             raise_error(SessionNotFound)
         )
+
+    async def test_should_reject_a_session_that_was_already_refreshed(self) -> None:
+        already_refreshed_session = SessionPrimitivesMother.revoked()
+        self._should_find_session(already_refreshed_session)
+        self._should_get_current_time()
+
+        await async_expect(
+            lambda: self._refresher.execute(refresh_token=already_refreshed_session["refresh_token"])
+        ).to(raise_error(SessionAlreadyRotated))
 
     def _should_not_find_issued_session(self) -> None:
         self._repository.should_not_find_session()
