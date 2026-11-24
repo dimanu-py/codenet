@@ -43,12 +43,12 @@ class TestRefreshSessionController:
 
         self._assert_contract_is_met_on_error(401)
 
-    async def test_should_return_404_when_refresh_token_was_never_issued(self) -> None:
+    async def test_should_return_401_when_refresh_token_was_never_issued(self) -> None:
         self._should_reject_session_not_issued()
 
         self._response = await self._controller.refresh(refresh_token="unknown-refresh-token")
 
-        self._assert_contract_is_met_on_error(404)
+        self._assert_contract_is_met_on_error(401)
 
     def _should_reject_session_not_issued(self) -> None:
         self._refresher.execute.side_effect = SessionNotFound
