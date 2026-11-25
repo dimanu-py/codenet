@@ -1,16 +1,10 @@
-import pytest
 from expects import equal, expect, have_keys
 from httpx import AsyncClient
 
-from tests.auth.account.domain.mothers.account_id_primitives_mother import AccountIdPrimitivesMother
+from tests.auth.session.delivery.test_session_acceptance_base import TestSessionAcceptanceBase
 
 
-@pytest.mark.acceptance
-class TestRefreshSession:
-    _ROUTE_PATH = "/app/auth/sessions"
-
-    _response = None
-
+class TestRefreshSession(TestSessionAcceptanceBase):
     async def test_should_refresh_the_session_when_refresh_token_is_valid(self, client: AsyncClient) -> None:
         previous_refresh_token = await self._given_a_refresh_token_was_issued_before(client)
         await self._when_a_new_refresh_token_is_requested(client, refresh_token=previous_refresh_token)
@@ -27,24 +21,15 @@ class TestRefreshSession:
         self._then_invalid_token_error_should_raise()
 
     async def _given_a_refresh_token_was_issued_before(self, client: AsyncClient) -> str:
-        account_id = AccountIdPrimitivesMother.any()
-        await client.post(
-            f"/app/auth/accounts/{account_id}",
-            json={
-                "username": "username",
-                "email": "email@gmail.com",
-                "password": "password",
+        await self._given_an_account_exists(client)
+        await self._submit_authentication(
+            client,
+            authentication_form={
+                "username": self._AN_USERNAME,
+                "password": self._A_PASSWORD,
             },
         )
-        session = await client.post(
-            f"{self._ROUTE_PATH}/login",
-            data={
-                "username": "username",
-                "password": "password",
-            },
-            headers={"Content-Type": "application/x-www-form-urlencoded"},
-        )
-        return session.json()["data"]["refresh_token"]
+        return self._response.json()["data"]["refresh_token"]
 
     async def _when_a_new_refresh_token_is_requested(self, client: AsyncClient, *, refresh_token: str) -> None:
         await self._submit_refresh_token(client, refresh_token=refresh_token)

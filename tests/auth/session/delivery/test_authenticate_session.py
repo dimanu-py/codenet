@@ -1,19 +1,10 @@
-import pytest
 from expects import equal, expect, have_keys
 from httpx import AsyncClient
 
-from tests.auth.account.domain.mothers.account_id_primitives_mother import AccountIdPrimitivesMother
+from tests.auth.session.delivery.test_session_acceptance_base import TestSessionAcceptanceBase
 
 
-@pytest.mark.acceptance
-class TestAuthenticateSession:
-    _ROUTE_PATH = "/app/auth/sessions"
-    _AN_USERNAME = "username"
-    _AN_EMAIL = "username.email@gmail.com"
-    _A_PASSWORD = "password!"
-
-    _response = None
-
+class TestAuthenticateSession(TestSessionAcceptanceBase):
     async def test_should_authenticate_account_with_valid_credentials(self, client: AsyncClient) -> None:
         await self._given_an_account_exists(client)
         await self._when_the_account_attempts_to_authenticate(client)
@@ -35,17 +26,6 @@ class TestAuthenticateSession:
     async def test_should_fail_to_authenticate_non_existing_account(self, client: AsyncClient) -> None:
         await self._when_a_non_existing_account_attempts_to_authenticate(client)
         self._then_invalid_credential_error_should_raise()
-
-    async def _given_an_account_exists(self, client: AsyncClient) -> None:
-        account_id = AccountIdPrimitivesMother.any()
-        await client.post(
-            f"/app/auth/accounts/{account_id}",
-            json={
-                "username": self._AN_USERNAME,
-                "email": self._AN_EMAIL,
-                "password": self._A_PASSWORD,
-            },
-        )
 
     async def _when_the_account_attempts_to_authenticate(self, client: AsyncClient) -> None:
         await self._submit_authentication(
@@ -81,10 +61,3 @@ class TestAuthenticateSession:
     def _then_invalid_credential_error_should_raise(self) -> None:
         expect(self._response.status_code).to(equal(401))
         expect(self._response.json()).to(have_keys("error"))
-
-    async def _submit_authentication(self, client: AsyncClient, *, authentication_form: dict) -> None:
-        self._response = await client.post(
-            f"{self._ROUTE_PATH}/login",
-            data=authentication_form,
-            headers={"Content-Type": "application/x-www-form-urlencoded"},
-        )
