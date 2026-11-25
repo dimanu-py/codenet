@@ -79,5 +79,7 @@ class SessionDependencyProvider(Provider):
         self, session_repository: SessionRepository, refresh_token_issuer: RefreshTokenIssuer
     ) -> RevokeSessionController:
         return RevokeSessionController(
-            use_case=SessionRevoker(repository=session_repository, refresh_token_issuer=refresh_token_issuer)
+            use_case=SessionRevoker(
+                repository=session_repository, refresh_token_issuer=refresh_token_issuer, clock=DatetimeClock()
+            ),
         )
