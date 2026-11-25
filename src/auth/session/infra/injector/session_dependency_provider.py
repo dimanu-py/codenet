@@ -75,5 +75,9 @@ class SessionDependencyProvider(Provider):
         )
 
     @provide
-    def revoke_session_controller(self, session_repository: SessionRepository) -> RevokeSessionController:
-        return RevokeSessionController(use_case=SessionRevoker(repository=session_repository))
+    def revoke_session_controller(
+        self, session_repository: SessionRepository, refresh_token_issuer: RefreshTokenIssuer
+    ) -> RevokeSessionController:
+        return RevokeSessionController(
+            use_case=SessionRevoker(repository=session_repository, refresh_token_issuer=refresh_token_issuer)
+        )
