@@ -9,6 +9,7 @@ from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.session.domain.session_repository import SessionRepository
 from src.auth.session.infra.api.authenticate_session_controller import AuthenticateSessionController
 from src.auth.session.infra.api.refresh_session_controller import RefreshSessionController
+from src.auth.session.infra.api.revoke_session_controller import RevokeSessionController
 from src.auth.session.infra.hmac_refresh_token_issuer import HmacRefreshTokenIssuer
 from src.auth.session.infra.jwt_access_token_issuer import JwtAccessTokenIssuer
 from src.auth.session.infra.persistence.postgres_session_repository import PostgresSessionRepository
@@ -71,3 +72,7 @@ class SessionDependencyProvider(Provider):
                 access_token_issuer=access_token_issuer,
             ),
         )
+
+    @provide
+    def revoke_session_controller(self) -> RevokeSessionController:
+        return RevokeSessionController()
