@@ -1,7 +1,9 @@
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
+from src.auth.session.domain.session import Session
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.auth.session.domain.session_repository import SessionRepository
 from src.shared.domain.clock import Clock
+from src.shared.domain.value_objects.optional import Optional
 
 
 class SessionRevoker:
@@ -11,9 +13,15 @@ class SessionRevoker:
         self._clock = clock
 
     async def execute(self, refresh_token: str) -> None:
-        hashed_refresh_token = self._refresh_token_issuer.hash(refresh_token)
-        stored_session = await self._repository.search(SessionRefreshToken(hashed_refresh_token))
-        if stored_session.is_empty() or stored_session.unwrap().is_revoked():
+        session = await self._search_existing_session(refresh_token)
+        if session.is_empty():
             return
-        stored_session.unwrap().revoke(at=self._clock.now())
-        await self._repository.update(stored_session.unwrap())
+        await self._revoke_session(session.unwrap())
+
+    async def _revoke_session(self, session: Session) -> None:
+        session.revoke(at=self._clock.now())
+        await self._repository.update(session)
+
+    async def _search_existing_session(self, refresh_token: str) -> Optional[Session]:
+        hashed_refresh_token = self._refresh_token_issuer.hash(refresh_token)
+        return await self._repository.search(SessionRefreshToken(hashed_refresh_token))
