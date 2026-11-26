@@ -57,6 +57,14 @@ repos:
 
   - repo: local
     hooks:
+      - id: format
+        name: 🎨 Code Formatter
+        entry: task format
+        language: system
+        pass_filenames: false
+        stages:
+          - pre-commit
+
       - id: lint
         name: 🧹 Code Linter
         entry: task lint
@@ -65,10 +73,4 @@ repos:
         stages:
           - pre-commit
 
-      - id: format
-        name: 🎨 Code Formatter
-        entry: task format
-        language: system
-        pass_filenames: false
-        stages:
-          - pre-commit
+
