@@ -31,6 +31,9 @@ class MockSessionRepository(SessionRepository):
     def should_have_updated(self, session: SessionPrimitives) -> None:
         self._mock_update.assert_awaited_once_with(Session(**session))
 
+    def should_not_have_updated(self) -> None:
+        self._mock_update.assert_not_awaited()
+
     def should_not_find_session(self) -> None:
         self._mock_search.return_value = Optional.empty()
 

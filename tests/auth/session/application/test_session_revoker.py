@@ -47,8 +47,9 @@ class TestSessionRevoker:
 
         hashed_refresh_token = self._refresh_token_issuer.hash(unknown_refresh_token)
         self._repository.should_have_searched(hashed_refresh_token)
+        self._repository.should_not_have_updated()
 
-    async def test_should_ignore_session_thas_is_revoked(self) -> None:
+    async def test_should_ignore_session_that_is_revoked(self) -> None:
         revoked_session = SessionPrimitivesMother.revoked()
         self._should_find_session(revoked_session)
 
@@ -56,6 +57,7 @@ class TestSessionRevoker:
 
         hashed_refresh_token = self._refresh_token_issuer.hash(revoked_session["refresh_token"])
         self._repository.should_have_searched(hashed_refresh_token)
+        self._repository.should_not_have_updated()
 
     def _should_not_find_issued_session(self) -> None:
         self._repository.should_not_find_session()

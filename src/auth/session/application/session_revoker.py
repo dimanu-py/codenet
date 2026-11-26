@@ -16,7 +16,10 @@ class SessionRevoker:
         session = await self._search_existing_session(refresh_token)
         if session.is_empty():
             return
-        await self._revoke_session(session.unwrap())
+        found_session = session.unwrap()
+        if found_session.is_revoked():
+            return
+        await self._revoke_session(found_session)
 
     async def _revoke_session(self, session: Session) -> None:
         session.revoke(at=self._clock.now())
