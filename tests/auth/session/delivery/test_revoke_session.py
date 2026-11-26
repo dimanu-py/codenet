@@ -11,6 +11,15 @@ class TestRevokeSession(TestSessionAcceptanceBase):
         self._then_token_gets_revoked()
         await self._then_token_cannot_be_refreshed(client, refresh_token=active_refresh_token)
 
+    async def test_should_revoke_single_session_and_not_affect_existing_account_sessions(
+        self, client: AsyncClient
+    ) -> None:
+        first_active_refresh_token = await self._given_an_active_refresh_token_exists(client)
+        second_active_refresh_token = await self._given_an_active_refresh_token_exists(client)
+        await self._when_the_token_gets_revoked(client, refresh_token=first_active_refresh_token)
+        self._then_token_gets_revoked()
+        await self._then_token_can_still_be_refreshed(client, refresh_token=second_active_refresh_token)
+
     async def _given_an_active_refresh_token_exists(self, client: AsyncClient) -> str:
         await self._given_an_account_exists(client)
         await self._submit_authentication(
