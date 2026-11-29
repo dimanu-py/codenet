@@ -1,4 +1,4 @@
-from src.auth.session.application.session_authenticator import SessionToken
+from src.auth.session.application.session_creator import SessionToken
 from src.auth.session.domain.access_token_issuer import AccessTokenIssuer
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.session.domain.session import Session

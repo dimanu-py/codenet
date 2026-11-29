@@ -4,7 +4,7 @@ import pytest
 from expects import equal, expect, have_keys
 
 from src.auth.account.domain.account import Account
-from src.auth.session.application.session_authenticator import InvalidCredentials, SessionAuthenticator
+from src.auth.session.application.session_creator import InvalidCredentials, SessionCreator
 from src.auth.session.domain.session import Session
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from tests.auth.account.domain.mothers.account_primitives_mother import AccountPrimitivesMother
@@ -21,7 +21,7 @@ from tests.shared.infra.mock_uuid_generator import MockUuidGenerator
 
 
 @pytest.mark.unit
-class TestSessionAuthenticator:
+class TestSessionCreator:
     _EXISTING_ACCOUNT = AccountPrimitivesMother.dummy()
     _AN_ACCESS_TOKEN = {
         "access_token": "ee9c873b-3ec4-4ece-8fe7-4eb8734cacde",
@@ -40,7 +40,7 @@ class TestSessionAuthenticator:
         self._clock = MockClock()
         self._id_generator = MockUuidGenerator()
         self._refresh_token_issuer = FakeRefreshTokenIssuer(self._A_REFRESH_TOKEN)
-        self._authenticator = SessionAuthenticator(
+        self._authenticator = SessionCreator(
             password_verifier=FakePasswordManager(),
             access_token_issuer=self._access_token_issuer,
             account_repository=self._account_repository,

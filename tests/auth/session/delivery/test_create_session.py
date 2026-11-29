@@ -4,8 +4,8 @@ from httpx import AsyncClient
 from tests.auth.session.delivery.test_session_acceptance_base import TestSessionAcceptanceBase
 
 
-class TestAuthenticateSession(TestSessionAcceptanceBase):
-    async def test_should_authenticate_account_with_valid_credentials(self, client: AsyncClient) -> None:
+class TestCreateSession(TestSessionAcceptanceBase):
+    async def test_should_create_account_with_valid_credentials(self, client: AsyncClient) -> None:
         await self._given_an_account_exists(client)
         await self._when_the_account_attempts_to_authenticate(client)
         self._then_a_token_should_be_issued()

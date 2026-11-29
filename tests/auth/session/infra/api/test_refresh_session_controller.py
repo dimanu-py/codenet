@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock
 import pytest
 from expects import equal, expect
 
-from src.auth.session.application.session_authenticator import SessionToken
+from src.auth.session.application.session_creator import SessionToken
 from src.auth.session.application.session_refresher import (
     SessionAlreadyRotated,
     SessionExpired,

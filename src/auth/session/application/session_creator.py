@@ -20,7 +20,7 @@ class SessionToken(TypedDict):
     refresh_token: str
 
 
-class SessionAuthenticator:
+class SessionCreator:
     def __init__(
         self,
         password_verifier: PasswordManager,
