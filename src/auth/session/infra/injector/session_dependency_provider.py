@@ -8,11 +8,13 @@ from src.auth.session.application.session_revoker import SessionRevoker
 from src.auth.session.domain.access_token_issuer import AccessTokenIssuer
 from src.auth.session.domain.refresh_token_issuer import RefreshTokenIssuer
 from src.auth.session.domain.session_repository import SessionRepository
+from src.auth.session.domain.token_verifier import TokenVerifier
 from src.auth.session.infra.api.authenticate_session_controller import AuthenticateSessionController
 from src.auth.session.infra.api.refresh_session_controller import RefreshSessionController
 from src.auth.session.infra.api.revoke_session_controller import RevokeSessionController
 from src.auth.session.infra.hmac_refresh_token_issuer import HmacRefreshTokenIssuer
 from src.auth.session.infra.jwt_access_token_issuer import JwtAccessTokenIssuer
+from src.auth.session.infra.jwt_token_verifier import JwtTokenVerifier
 from src.auth.session.infra.persistence.postgres_session_repository import PostgresSessionRepository
 from src.auth.shared.infra.argon_password_manager import ArgonPasswordManager
 from src.shared.delivery.settings import Settings
@@ -32,6 +34,10 @@ class SessionDependencyProvider(Provider):
     @provide
     def access_token_issuer(self, settings: Settings) -> AccessTokenIssuer:
         return JwtAccessTokenIssuer(settings=settings.jwt)
+
+    @provide
+    def token_verifier(self, settings: Settings) -> TokenVerifier:
+        return JwtTokenVerifier(settings=settings.jwt)
 
     @provide
     def session_repository(self, session: AsyncSession) -> SessionRepository:
