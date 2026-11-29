@@ -8,12 +8,14 @@ from fastapi import FastAPI
 from value_object import SindriValidationError
 
 from src.app.error_handlers import (
+    invalid_access_token_handler,
     sindri_validation_error_handler,
     unexpected_exception_handler,
 )
 from src.app.fast_api_log_middleware import FastapiLogMiddleware
 from src.auth.routes import auth_routes
 from src.backoffice.routes import social_routes
+from src.shared.domain.exceptions.domain_error import AuthenticationError
 from src.shared.infra.injector.database_session_provider import DatabaseSessionProvider
 from src.shared.infra.injector.provider_registry import get_registered_providers, register_providers
 from src.shared.infra.logger.fastapi_file_logger import (
@@ -33,6 +35,7 @@ def create_app() -> FastAPI:
     basic_app.include_router(auth_routes)
     basic_app.add_exception_handler(Exception, unexpected_exception_handler)
     basic_app.add_exception_handler(SindriValidationError, sindri_validation_error_handler)
+    basic_app.add_exception_handler(AuthenticationError, invalid_access_token_handler)
     return basic_app
 
 
