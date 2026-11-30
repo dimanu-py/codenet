@@ -11,10 +11,6 @@ class DatabaseSessionProvider(Provider):
     scope = Scope.APP
 
     @provide
-    def settings(self) -> Settings:
-        return Settings()  # type: ignore[call-arg]
-
-    @provide
     def session_factory(self, settings: Settings) -> async_sessionmaker[AsyncSession]:
         engine = create_async_engine(
             str(settings.database.url),

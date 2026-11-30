@@ -18,9 +18,9 @@ from src.auth.session.infra.jwt_token_verifier import JwtTokenVerifier
 from src.auth.session.infra.persistence.postgres_session_repository import PostgresSessionRepository
 from src.auth.shared.infra.argon_password_manager import ArgonPasswordManager
 from src.shared.delivery.settings import Settings
-from src.shared.infra.datetime_clock import DatetimeClock
+from src.shared.domain.clock import Clock
+from src.shared.domain.uuid_generator import UuidGenerator
 from src.shared.infra.injector.provider_registry import dependency_provider
-from src.shared.infra.native_uuid_generator import NativeUuidGenerator
 
 
 @dependency_provider
@@ -50,6 +50,8 @@ class SessionDependencyProvider(Provider):
         access_token_issuer: AccessTokenIssuer,
         refresh_token_issuer: RefreshTokenIssuer,
         session_repository: SessionRepository,
+        datetime_clock: Clock,
+        uuid_generator: UuidGenerator,
     ) -> CreateSessionController:
         return CreateSessionController(
             use_case=SessionCreator(
@@ -58,8 +60,8 @@ class SessionDependencyProvider(Provider):
                 account_repository=account_repository,
                 refresh_token_issuer=refresh_token_issuer,
                 session_repository=session_repository,
-                clock=DatetimeClock(),
-                id_generator=NativeUuidGenerator(),
+                clock=datetime_clock,
+                id_generator=uuid_generator,
             ),
         )
 
@@ -69,12 +71,14 @@ class SessionDependencyProvider(Provider):
         session_repository: SessionRepository,
         refresh_token_issuer: RefreshTokenIssuer,
         access_token_issuer: AccessTokenIssuer,
+        datetime_clock: Clock,
+        uuid_generator: UuidGenerator,
     ) -> RefreshSessionController:
         return RefreshSessionController(
             use_case=SessionRefresher(
                 session_repository=session_repository,
-                clock=DatetimeClock(),
-                id_generator=NativeUuidGenerator(),
+                clock=datetime_clock,
+                id_generator=uuid_generator,
                 refresh_token_issuer=refresh_token_issuer,
                 access_token_issuer=access_token_issuer,
             ),
@@ -82,10 +86,15 @@ class SessionDependencyProvider(Provider):
 
     @provide
     def revoke_session_controller(
-        self, session_repository: SessionRepository, refresh_token_issuer: RefreshTokenIssuer
+        self,
+        session_repository: SessionRepository,
+        refresh_token_issuer: RefreshTokenIssuer,
+        datetime_clock: Clock,
     ) -> RevokeSessionController:
         return RevokeSessionController(
             use_case=SessionRevoker(
-                repository=session_repository, refresh_token_issuer=refresh_token_issuer, clock=DatetimeClock()
+                repository=session_repository,
+                refresh_token_issuer=refresh_token_issuer,
+                clock=datetime_clock,
             ),
         )

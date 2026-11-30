@@ -1,8 +1,6 @@
 from dishka import Provider, Scope, provide
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.shared.delivery.settings import Settings
-
 
 class DatabaseSessionProviderFixture(Provider):
     scope = Scope.REQUEST
@@ -14,7 +12,3 @@ class DatabaseSessionProviderFixture(Provider):
     @provide
     def session(self) -> AsyncSession:
         return self._session
-
-    @provide
-    def settings(self) -> Settings:
-        return Settings()
