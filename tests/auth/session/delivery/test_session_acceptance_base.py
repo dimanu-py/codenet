@@ -31,3 +31,9 @@ class TestSessionAcceptanceBase:
                 "password": self._A_PASSWORD,
             },
         )
+
+    async def _submit_refresh_token(self, client: AsyncClient, *, refresh_token: str) -> None:
+        self._response = await client.post(
+            f"{self._ROUTE_PATH}/refresh",
+            json={"refresh_token": refresh_token},
+        )

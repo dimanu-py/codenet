@@ -38,9 +38,9 @@ class TestRevokeSession(TestSessionAcceptanceBase):
         expect(self._response.status_code).to(equal(202))
 
     async def _then_token_cannot_be_refreshed(self, client: AsyncClient, *, refresh_token: str) -> None:
-        response = await client.post(f"{self._ROUTE_PATH}/refresh", json={"refresh_token": refresh_token})
-        expect(response.status_code).to(equal(401))
+        await self._submit_refresh_token(client, refresh_token=refresh_token)
+        expect(self._response.status_code).to(equal(401))
 
     async def _then_token_can_still_be_refreshed(self, client: AsyncClient, *, refresh_token: str) -> None:
-        response = await client.post(f"{self._ROUTE_PATH}/refresh", json={"refresh_token": refresh_token})
-        expect(response.status_code).to(equal(200))
+        await self._submit_refresh_token(client, refresh_token=refresh_token)
+        expect(self._response.status_code).to(equal(200))

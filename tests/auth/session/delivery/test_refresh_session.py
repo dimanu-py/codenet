@@ -39,9 +39,3 @@ class TestRefreshSession(TestSessionAcceptanceBase):
 
     def _then_invalid_token_error_should_raise(self) -> None:
         expect(self._response.status_code).to(equal(401))
-
-    async def _submit_refresh_token(self, client: AsyncClient, *, refresh_token: str) -> None:
-        self._response = await client.post(
-            f"{self._ROUTE_PATH}/refresh",
-            json={"refresh_token": refresh_token},
-        )
