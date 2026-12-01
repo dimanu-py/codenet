@@ -1,34 +1,22 @@
-from collections.abc import Iterable
-from typing import Self
+from value_object import List
 
 from src.auth.account.domain.account import Account
 from src.auth.account.domain.account_email import AccountEmail
 from src.auth.account.domain.account_username import AccountUsername
 
 
-class Accounts:
+class Accounts(List[Account]):
     def __init__(self, accounts: list[Account]) -> None:
-        self._accounts = accounts
+        super().__init__(accounts)
 
     def has_accounts(self) -> bool:
-        return len(self._accounts) > 0
+        return len(self._value) > 0
 
     def has_email(self, email: str) -> bool:
-        return any(account.has_email(AccountEmail(email)) for account in self._accounts)
+        return any(account.has_email(AccountEmail(email)) for account in self._value)
 
     def has_username(self, username: str) -> bool:
-        return any(account.has_username(AccountUsername(username)) for account in self._accounts)
+        return any(account.has_username(AccountUsername(username)) for account in self._value)
 
     def first(self) -> Account:
-        return self._accounts[0]
-
-    def __iter__(self) -> Iterable[Account]:
-        return iter(self._accounts)
-
-    def __len__(self) -> int:
-        return len(self._accounts)
-
-    def __eq__(self, other: Self) -> bool:
-        if not isinstance(other, Accounts):
-            return False
-        return self._accounts == other._accounts
+        return self._value[0]
