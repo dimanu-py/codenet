@@ -20,6 +20,10 @@ class TestRevokeSession(TestSessionAcceptanceBase):
         self._then_token_gets_revoked()
         await self._then_token_can_still_be_refreshed(client, refresh_token=second_active_refresh_token)
 
+    async def test_should_reject_empty_token(self, client: AsyncClient) -> None:
+        await self._when_the_token_gets_revoked(client, refresh_token="")
+        self._then_token_is_rejected()
+
     async def _given_an_active_refresh_token_exists(self, client: AsyncClient) -> str:
         await self._given_an_account_exists(client)
         await self._submit_authentication(
@@ -44,3 +48,6 @@ class TestRevokeSession(TestSessionAcceptanceBase):
     async def _then_token_can_still_be_refreshed(self, client: AsyncClient, *, refresh_token: str) -> None:
         await self._submit_refresh_token(client, refresh_token=refresh_token)
         expect(self._response.status_code).to(equal(200))
+
+    def _then_token_is_rejected(self) -> None:
+        expect(self._response.status_code).to(equal(422))

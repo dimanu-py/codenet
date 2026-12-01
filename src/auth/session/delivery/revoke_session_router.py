@@ -12,7 +12,7 @@ revoke_session_router = APIRouter(route_class=DishkaRoute)
 
 
 class RevokeSessionRequest(BaseModel):
-    refresh_token: str = Field(..., description="Session refresh token to revoke")
+    refresh_token: str = Field(..., min_length=1, description="Session refresh token to revoke")
 
 
 @revoke_session_router.put(
