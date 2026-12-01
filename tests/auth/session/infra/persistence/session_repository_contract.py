@@ -1,11 +1,14 @@
-from expects import be_none, equal, expect
+from expects import be_empty, be_none, equal, expect
 
 from src.auth.session.domain.session import Session, SessionPrimitives
 from src.auth.session.domain.session_not_found import SessionNotFound
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.auth.session.domain.session_repository import SessionRepository
+from src.auth.session.domain.sessions import Sessions
+from src.shared.domain.criteria.operator import Operator
 from src.shared.domain.value_objects.optional import Optional
 from tests.auth.session.domain.mothers.session_primitives_mother import SessionPrimitivesMother
+from tests.shared.domain.criteria.mothers.criteria_mother import CriteriaMother
 from tests.shared.domain.mothers.datetime_utc_primitives_mother import DatetimeUtcPrimitivesMother
 from tests.shared.expects.matchers import async_expect, raise_error
 
@@ -52,3 +55,21 @@ class SessionRepositoryContract:
         updated_session = Session(**SessionPrimitivesMother.dummy())
 
         await async_expect(lambda: repository.update(updated_session)).to(raise_error(SessionNotFound))
+
+    async def test_should_match_an_existing_session_based_on_criteria(self, repository: SessionRepository) -> None:
+        existing_session_primitives = SessionPrimitivesMother.dummy()
+        await repository.save(Session(**existing_session_primitives))
+        criteria = CriteriaMother.with_single_filter(
+            field="account_id", operator=Operator.EQUALS, value=existing_session_primitives["account_id"]
+        )
+
+        searched_accounts = await repository.matching(criteria)
+
+        expect(searched_accounts).to(equal(Sessions([Session(**existing_session_primitives)])))
+
+    async def test_should_return_empty_list_if_no_sessions_match_criteria(self, repository: SessionRepository) -> None:
+        criteria = CriteriaMother.empty()
+
+        searched_accounts = await repository.matching(criteria)
+
+        expect(searched_accounts).to(be_empty)

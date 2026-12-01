@@ -2,6 +2,7 @@ from dishka import Provider, Scope, provide
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth.account.domain.account_repository import AccountRepository
+from src.auth.session.application.all_sessions_revoker import AllSessionsRevoker
 from src.auth.session.application.session_creator import SessionCreator
 from src.auth.session.application.session_refresher import SessionRefresher
 from src.auth.session.application.session_revoker import SessionRevoker
@@ -11,6 +12,7 @@ from src.auth.session.domain.session_repository import SessionRepository
 from src.auth.session.domain.token_verifier import TokenVerifier
 from src.auth.session.infra.api.create_session_controller import CreateSessionController
 from src.auth.session.infra.api.refresh_session_controller import RefreshSessionController
+from src.auth.session.infra.api.revoke_all_sessions_controller import RevokeAllSessionsController
 from src.auth.session.infra.api.revoke_session_controller import RevokeSessionController
 from src.auth.session.infra.hmac_refresh_token_issuer import HmacRefreshTokenIssuer
 from src.auth.session.infra.jwt_access_token_issuer import JwtAccessTokenIssuer
@@ -97,4 +99,15 @@ class SessionDependencyProvider(Provider):
                 refresh_token_issuer=refresh_token_issuer,
                 clock=datetime_clock,
             ),
+        )
+
+    @provide
+    def revoke_all_sessions_controller(
+        self, session_repository: SessionRepository, datetime_clock: Clock
+    ) -> RevokeAllSessionsController:
+        return RevokeAllSessionsController(
+            use_case=AllSessionsRevoker(
+                repository=session_repository,
+                clock=datetime_clock,
+            )
         )

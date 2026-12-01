@@ -7,8 +7,11 @@ from src.auth.session.domain.session import Session
 from src.auth.session.domain.session_not_found import SessionNotFound
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.auth.session.domain.session_repository import SessionRepository
+from src.auth.session.domain.sessions import Sessions
 from src.auth.session.infra.persistence.session_model import SessionModel
+from src.shared.domain.criteria.criteria import Criteria
 from src.shared.domain.value_objects.optional import Optional
+from src.shared.infra.criteria.criteria_to_sqlalchemy_converter import CriteriaToSqlalchemyConverter
 
 
 class PostgresSessionRepository(SessionRepository):
@@ -36,3 +39,10 @@ class PostgresSessionRepository(SessionRepository):
         )
         stored_refresh_token = query.scalar_one_or_none()
         return Optional.lift(stored_refresh_token, lambda model: model.to_domain())
+
+    @override
+    async def matching(self, criteria: Criteria) -> Sessions:
+        converter = CriteriaToSqlalchemyConverter()
+        query = converter.convert(model=SessionModel, criteria=criteria)
+        stored_sessions = await self._session.scalars(query)
+        return Sessions([session.to_domain() for session in stored_sessions])
