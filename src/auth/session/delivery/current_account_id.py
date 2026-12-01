@@ -1,4 +1,5 @@
 from dishka import FromDishka
+from dishka.integrations.fastapi import inject
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ValidationError
@@ -17,6 +18,7 @@ class JwtClaims(BaseModel):
         return self.sub
 
 
+@inject
 async def current_account_id(
     verifier: FromDishka[TokenVerifier],
     token: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
