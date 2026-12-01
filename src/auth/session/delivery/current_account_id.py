@@ -18,19 +18,23 @@ class JwtClaims(BaseModel):
         return self.sub
 
 
+def resolve_account_id(verifier: TokenVerifier, token: HTTPAuthorizationCredentials | None) -> str:
+    if token is None:
+        raise TokenNotProvided()
+    raw_claims = verifier.verify(token.credentials)
+    try:
+        claims = JwtClaims.model_validate(raw_claims)
+        return claims.account_id
+    except ValidationError as error:
+        raise InvalidClaimShape() from error
+
+
 @inject
 async def current_account_id(
     verifier: FromDishka[TokenVerifier],
     token: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
 ) -> str:
-    if token is None:
-        raise TokenNotProvided()
-    claims = verifier.verify(token.credentials)
-    try:
-        claims = JwtClaims.model_validate(claims)
-        return claims.account_id
-    except ValidationError as error:
-        raise InvalidClaimShape() from error
+    return resolve_account_id(verifier=verifier, token=token)
 
 
 class TokenNotProvided(AuthenticationError):

@@ -2,7 +2,11 @@ import pytest
 from expects import equal, expect
 from fastapi.security import HTTPAuthorizationCredentials
 
-from src.auth.session.delivery.current_account_id import InvalidClaimShape, TokenNotProvided, current_account_id
+from src.auth.session.delivery.current_account_id import (
+    InvalidClaimShape,
+    TokenNotProvided,
+    resolve_account_id,
+)
 from tests.auth.session.infra.fake_token_verifier import FakeTokenVerifier
 from tests.shared.expects.matchers import async_expect, raise_error
 
@@ -17,14 +21,14 @@ class TestCurrentAccountId:
         self._verifier = FakeTokenVerifier(self._VALID_CLAIMS)
 
     async def test_should_reject_request_without_token(self) -> None:
-        await async_expect(lambda: current_account_id(verifier=self._verifier, token=None)).to(
+        await async_expect(lambda: resolve_account_id(verifier=self._verifier, token=None)).to(
             raise_error(TokenNotProvided)
         )
 
     async def test_should_return_account_id_from_valid_claims(self) -> None:
         token = HTTPAuthorizationCredentials(scheme="Bearer", credentials=self._A_TOKEN)
 
-        account_id = await current_account_id(verifier=self._verifier, token=token)
+        account_id = resolve_account_id(verifier=self._verifier, token=token)
 
         expect(account_id).to(equal(self._AN_ACCOUNT_ID))
 
@@ -32,6 +36,6 @@ class TestCurrentAccountId:
         self._verifier = FakeTokenVerifier({"sub": self._AN_ACCOUNT_ID})
         token = HTTPAuthorizationCredentials(scheme="Bearer", credentials=self._A_TOKEN)
 
-        await async_expect(lambda: current_account_id(verifier=self._verifier, token=token)).to(
+        await async_expect(lambda: resolve_account_id(verifier=self._verifier, token=token)).to(
             raise_error(InvalidClaimShape)
         )
