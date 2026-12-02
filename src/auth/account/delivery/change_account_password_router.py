@@ -1,0 +1,31 @@
+from dishka import FromDishka
+from dishka.integrations.fastapi import DishkaRoute
+from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from src.auth.account.infra.api.change_account_password_controller import ChangeAccountPasswordController
+from src.auth.session.delivery.current_account_id import current_account_id
+from src.shared.delivery.fastapi_response import FastAPIResponse
+from src.shared.infra.api.success_response import AcceptedResponse
+
+change_account_password_router = APIRouter(route_class=DishkaRoute)
+
+
+class ChangeAccountPasswordRequest(BaseModel):
+    password: str = Field(..., description="New password to change")
+
+
+@change_account_password_router.patch(
+    "/password",
+    responses={
+        status.HTTP_202_ACCEPTED: {"model": AcceptedResponse},
+    },
+)
+async def change_password(
+    request: ChangeAccountPasswordRequest,
+    controller: FromDishka[ChangeAccountPasswordController],
+    account_id: str = Depends(current_account_id),
+) -> JSONResponse:
+    result = await controller.change_password(account_id=account_id, password=request.password)
+    return FastAPIResponse.as_json(result)

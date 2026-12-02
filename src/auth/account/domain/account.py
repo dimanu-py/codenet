@@ -61,6 +61,9 @@ class Account(AggregateRoot):
     def password_is_incorrect(self, password: str, password_manager: PasswordManager) -> bool:
         return not password_manager.verify_credentials(password, self._password.value)
 
+    def change_password(self, password: str) -> None:
+        self._password = AccountPasswordHash(password)
+
     @property
     def id(self) -> AccountId:
         return self._id

@@ -22,6 +22,14 @@ class AccountModel(Base):
     def from_domain(cls, account: Account) -> Self:
         return cls(**account.to_primitives())
 
+    def update_from_domain(self, account: Account) -> None:
+        primitives = account.to_primitives()
+        self.username = primitives["username"]
+        self.email = primitives["email"]
+        self.password = primitives["password"]
+        self.status = primitives["status"]
+        self.created_at = primitives["created_at"]
+
     def to_domain(self) -> Account:
         return Account(
             id=self.id,

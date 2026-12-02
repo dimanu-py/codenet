@@ -12,6 +12,9 @@ from src.shared.infra.native_uuid_generator import NativeUuidGenerator
 class SharedProvider(Provider):
     scope = Scope.APP
 
-    settings = provide(Settings)
     datetime_clock = provide(DatetimeClock, provides=Clock)
     uuid_generator = provide(NativeUuidGenerator, provides=UuidGenerator)
+
+    @provide
+    def settings(self) -> Settings:
+        return Settings()  # type: ignore[call-arg]

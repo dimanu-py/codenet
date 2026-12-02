@@ -1,5 +1,5 @@
 import pytest
-from expects import be_empty, be_none, equal, expect
+from expects import be_empty, be_false, be_true, equal, expect
 
 from src.auth.account.application.account_signup import AccountEmailAlreadyExists, AccountUsernameAlreadyExists
 from src.auth.account.domain.account import Account, AccountPrimitives
@@ -7,6 +7,7 @@ from src.auth.account.domain.account_id import AccountId
 from src.auth.account.domain.account_repository import AccountRepository
 from src.auth.account.domain.accounts import Accounts
 from src.shared.domain.criteria.operator import Operator
+from tests.auth.account.domain.mothers.account_id_primitives_mother import AccountIdPrimitivesMother
 from tests.auth.account.domain.mothers.account_primitives_mother import AccountPrimitivesMother
 from tests.shared.domain.criteria.mothers.criteria_mother import CriteriaMother
 from tests.shared.expects.matchers import async_expect, raise_error
@@ -30,10 +31,10 @@ class AccountRepositoryContract:
         account = Account(**AccountPrimitivesMother.dummy())
 
         await repository.save(account)
-        saved_account = await self._get_saved_account(account.id)
+        saved_account = await repository.search(account.id)
 
-        expect(saved_account).to_not(be_none)
-        expect(account).to(equal(saved_account))
+        expect(saved_account.is_empty()).to(be_false)
+        expect(account).to(equal(saved_account.unwrap()))
 
     async def test_should_match_an_existing_account_based_on_criteria(
         self, repository: AccountRepository, existing_account: AccountPrimitives
@@ -70,3 +71,30 @@ class AccountRepositoryContract:
         await async_expect(lambda: repository.save(account_with_duplicated_username)).to(
             raise_error(AccountUsernameAlreadyExists)
         )
+
+    async def test_should_return_empty_when_no_account_is_found(self, repository: AccountRepository) -> None:
+        non_existing_account_id = AccountId(AccountIdPrimitivesMother.any())
+
+        account = await repository.search(non_existing_account_id)
+
+        expect(account.is_empty()).to(be_true)
+
+    async def test_should_update_existing_account(
+        self, repository: AccountRepository, existing_account: AccountPrimitives
+    ) -> None:
+        existing_account.update({"password": "new.password"})
+        updated_account = Account(**existing_account)
+
+        await repository.update(updated_account)
+
+        stored_account = await repository.search(updated_account.id)
+        expect(stored_account.is_empty()).to(be_false)
+        expect(stored_account.unwrap()).to(equal(updated_account))
+
+    async def test_should_not_update_non_existing_account(self, repository: AccountRepository) -> None:
+        non_existing_account = Account(**AccountPrimitivesMother.dummy())
+
+        await repository.update(non_existing_account)
+
+        stored_account = await repository.search(non_existing_account.id)
+        expect(stored_account.is_empty()).to(be_true)
