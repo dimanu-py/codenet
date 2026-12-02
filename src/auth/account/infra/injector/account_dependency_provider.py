@@ -1,5 +1,4 @@
 from dishka import Provider, Scope, provide
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth.account.application.account_signup import AccountSignup
 from src.auth.account.domain.account_repository import AccountRepository
@@ -16,13 +15,8 @@ from src.shared.infra.injector.provider_registry import dependency_provider
 class AccountDependencyProvider(Provider):
     scope = Scope.REQUEST
 
-    @provide
-    def account_repository(self, session: AsyncSession) -> AccountRepository:
-        return PostgresAccountRepository(session=session)
-
-    @provide
-    def password_hasher(self) -> PasswordManager:
-        return ArgonPasswordManager()
+    account_repository = provide(PostgresAccountRepository, provides=AccountRepository, recursive=True)
+    password_hasher = provide(ArgonPasswordManager, provides=PasswordManager)
 
     @provide
     def signup_controller(
