@@ -35,7 +35,7 @@ class TestChangeAccountPassword:
         self._response = await client.patch(
             f"{self._ROUTE_PATH}/password",
             headers={"Authorization": f"Bearer {access_token}"},
-            json={"password": "new.password!"},
+            json={"current_password": self._A_PASSWORD, "new_password": "new.password!"},
         )
 
     def _then_account_should_have_changed(self) -> None:

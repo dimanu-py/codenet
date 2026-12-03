@@ -21,7 +21,11 @@ class TestAccountPasswordUpdater:
         await self._repository.save(Account(**account_primitives))
         new_password = "new_password.super_secure"
 
-        await self._updater.execute(account_id=account_primitives["id"], password=new_password)
+        await self._updater.execute(
+            account_id=account_primitives["id"],
+            current_password=account_primitives["password"],
+            new_password=new_password,
+        )
 
         stored_account = await self._repository.search(AccountId(account_primitives["id"]))
         account_primitives.update({"password": self._password_manager.hash(new_password)})

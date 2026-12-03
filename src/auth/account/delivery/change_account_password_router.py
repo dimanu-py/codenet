@@ -13,7 +13,8 @@ change_account_password_router = APIRouter(route_class=DishkaRoute)
 
 
 class ChangeAccountPasswordRequest(BaseModel):
-    password: str = Field(..., description="New password to change")
+    current_password: str = Field(..., description="The current password")
+    new_password: str = Field(..., description="New password to change")
 
 
 @change_account_password_router.patch(
@@ -27,5 +28,7 @@ async def change_password(
     controller: FromDishka[ChangeAccountPasswordController],
     account_id: str = Depends(current_account_id),
 ) -> JSONResponse:
-    result = await controller.change_password(account_id=account_id, password=request.password)
+    result = await controller.change_password(
+        account_id=account_id, current_password=request.current_password, new_password=request.new_password
+    )
     return FastAPIResponse.as_json(result)

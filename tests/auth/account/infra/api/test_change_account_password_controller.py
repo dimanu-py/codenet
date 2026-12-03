@@ -18,7 +18,9 @@ class TestChangeAccountPasswordController:
     async def test_should_return_202_when_change_password_is_successful(self) -> None:
         self._updater.execute.return_value = None
 
-        self._response = await self._controller.change_password(account_id="an-account-id", password="new.password")
+        self._response = await self._controller.change_password(
+            account_id="an-account-id", current_password="password!", new_password="new.password"
+        )
 
         expect(self._response.status).to(equal(202))
         self._updater.execute.assert_awaited_once()
