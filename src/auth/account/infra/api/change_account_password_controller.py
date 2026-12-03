@@ -1,5 +1,9 @@
-from src.auth.account.application.account_password_updater import AccountPasswordUpdater, NewPasswordMatchesCurrent
-from src.shared.infra.api.error_response import ErrorResponse, UnprocessableEntityError
+from src.auth.account.application.account_password_updater import (
+    AccountPasswordUpdater,
+    IncorrectPassword,
+    NewPasswordMatchesCurrent,
+)
+from src.shared.infra.api.error_response import ErrorResponse, UnauthorizedError, UnprocessableEntityError
 from src.shared.infra.api.success_response import AcceptedResponse, SuccessResponse
 
 
@@ -16,4 +20,6 @@ class ChangeAccountPasswordController:
             )
         except NewPasswordMatchesCurrent as error:
             return UnprocessableEntityError(error=error.to_primitives())
+        except IncorrectPassword as error:
+            return UnauthorizedError(error=error.to_primitives())
         return AcceptedResponse()

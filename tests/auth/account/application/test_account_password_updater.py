@@ -1,7 +1,11 @@
 import pytest
 from expects import equal, expect
 
-from src.auth.account.application.account_password_updater import AccountPasswordUpdater, NewPasswordMatchesCurrent
+from src.auth.account.application.account_password_updater import (
+    AccountPasswordUpdater,
+    IncorrectPassword,
+    NewPasswordMatchesCurrent,
+)
 from src.auth.account.domain.account import Account
 from src.auth.account.domain.account_id import AccountId
 from tests.auth.account.domain.mothers.account_primitives_mother import AccountPrimitivesMother
@@ -43,3 +47,15 @@ class TestAccountPasswordUpdater:
                 new_password=account_primitives["password"],
             )
         ).to(raise_error(NewPasswordMatchesCurrent))
+
+    async def test_should_reject_change_password_when_current_password_is_incorrect(self) -> None:
+        account_primitives = AccountPrimitivesMother.dummy()
+        await self._repository.save(Account(**account_primitives))
+
+        await async_expect(
+            lambda: self._updater.execute(
+                account_id=account_primitives["id"],
+                current_password="incorrect.password",
+                new_password="new_password.super_secure",
+            )
+        ).to(raise_error(IncorrectPassword))

@@ -3,7 +3,11 @@ from unittest.mock import AsyncMock
 import pytest
 from expects import equal, expect
 
-from src.auth.account.application.account_password_updater import AccountPasswordUpdater, NewPasswordMatchesCurrent
+from src.auth.account.application.account_password_updater import (
+    AccountPasswordUpdater,
+    IncorrectPassword,
+    NewPasswordMatchesCurrent,
+)
 from src.auth.account.infra.api.change_account_password_controller import ChangeAccountPasswordController
 
 
@@ -33,4 +37,14 @@ class TestChangeAccountPasswordController:
         )
 
         expect(self._response.status).to(equal(422))
+        self._updater.execute.assert_awaited_once()
+
+    async def test_should_return_422_when_current_password_is_incorrect(self) -> None:
+        self._updater.execute.side_effect = IncorrectPassword()
+
+        self._response = await self._controller.change_password(
+            account_id="an-account-id", current_password="incorrect.password", new_password="new.password"
+        )
+
+        expect(self._response.status).to(equal(401))
         self._updater.execute.assert_awaited_once()
