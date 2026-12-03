@@ -7,9 +7,9 @@ from src.auth.session.application.session_creator import SessionToken
 from src.auth.session.application.session_refresher import (
     SessionAlreadyRotated,
     SessionExpired,
+    SessionNotFound,
     SessionRefresher,
 )
-from src.auth.session.domain.session_not_found import SessionNotFound
 from src.auth.session.infra.api.refresh_session_controller import RefreshSessionController
 
 

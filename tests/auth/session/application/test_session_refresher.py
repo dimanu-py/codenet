@@ -7,10 +7,10 @@ from expects.matchers.built_in import have_keys
 from src.auth.session.application.session_refresher import (
     SessionAlreadyRotated,
     SessionExpired,
+    SessionNotFound,
     SessionRefresher,
 )
 from src.auth.session.domain.session import Session, SessionPrimitives
-from src.auth.session.domain.session_not_found import SessionNotFound
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.shared.domain.value_objects.optional import Optional
 from tests.auth.session.domain.mothers.session_id_primitives_mother import SessionIdPrimitivesMother

@@ -2,7 +2,6 @@ from typing import override
 
 from src.auth.session.domain.session import Session
 from src.auth.session.domain.session_id import SessionId
-from src.auth.session.domain.session_not_found import SessionNotFound
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
 from src.auth.session.domain.session_repository import SessionRepository
 from src.auth.session.domain.sessions import Sessions
@@ -25,7 +24,7 @@ class InMemorySessionRepository(SessionRepository):
     @override
     async def update(self, session: Session) -> None:
         if self._sessions_by_token.get(session.refresh_token) is None:
-            raise SessionNotFound()
+            return
         self._sessions_by_id.update({session.id: session})
         self._sessions_by_token.update({session.refresh_token: session})
 
