@@ -18,9 +18,6 @@ class AccountRepositoryContract:
     def repository(self) -> AccountRepository:
         raise NotImplementedError()
 
-    async def _get_saved_account(self, account_id: AccountId) -> Account | None:
-        raise NotImplementedError()
-
     @pytest.fixture
     async def existing_account(self, repository: AccountRepository) -> AccountPrimitives:
         account_primitives = AccountPrimitivesMother.dummy()
