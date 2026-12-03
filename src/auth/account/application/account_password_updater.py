@@ -1,3 +1,4 @@
+from src.auth.account.domain.account import Account
 from src.auth.account.domain.account_id import AccountId
 from src.auth.account.domain.account_repository import AccountRepository
 from src.auth.shared.domain.password_manager import PasswordManager
@@ -10,14 +11,28 @@ class AccountPasswordUpdater:
         self._password_manager = password_manager
 
     async def execute(self, account_id: str, current_password: str, new_password: str) -> None:
-        account = await self._repository.search(AccountId(account_id))
-        account = account.unwrap_or_raise(lambda: AccountNotFound(account_id))
-        if account.password_is_incorrect(password=current_password, password_manager=self._password_manager):
-            raise IncorrectPassword()
-        if account.password_matches(password=new_password, password_manager=self._password_manager):
-            raise NewPasswordMatchesCurrent()
+        account = await self._ensure_account_exists(account_id)
+        self._ensure_introduced_password_matches_real_current_password(account, current_password)
+        self._ensure_new_password_does_not_match_current_password(account, new_password)
+        await self._change_password(account, new_password)
+
+    async def _change_password(self, account: Account, new_password: str) -> None:
         account.change_password(self._password_manager.hash(new_password))
         await self._repository.update(account)
+
+    def _ensure_new_password_does_not_match_current_password(self, account: Account, new_password: str) -> None:
+        if account.password_matches(password=new_password, password_manager=self._password_manager):
+            raise NewPasswordMatchesCurrent()
+
+    def _ensure_introduced_password_matches_real_current_password(
+        self, account: Account, current_password: str
+    ) -> None:
+        if account.password_is_incorrect(password=current_password, password_manager=self._password_manager):
+            raise IncorrectPassword()
+
+    async def _ensure_account_exists(self, account_id: str) -> Account:
+        account = await self._repository.search(AccountId(account_id))
+        return account.unwrap_or_raise(lambda: AccountNotFound(account_id))
 
 
 class NewPasswordMatchesCurrent(InvalidCredentials):
