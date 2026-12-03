@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from src.auth.account.infra.api.change_account_password_controller import ChangeAccountPasswordController
 from src.auth.session.delivery.current_account_id import current_account_id
 from src.shared.delivery.fastapi_response import FastAPIResponse
+from src.shared.infra.api.error_response import UnprocessableEntityError
 from src.shared.infra.api.success_response import AcceptedResponse
 
 change_account_password_router = APIRouter(route_class=DishkaRoute)
@@ -21,6 +22,7 @@ class ChangeAccountPasswordRequest(BaseModel):
     "/password",
     responses={
         status.HTTP_202_ACCEPTED: {"model": AcceptedResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": UnprocessableEntityError},
     },
 )
 async def change_password(

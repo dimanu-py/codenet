@@ -9,7 +9,7 @@ from src.auth.session.domain.session import Session
 from src.auth.session.domain.session_repository import SessionRepository
 from src.auth.shared.domain.password_manager import PasswordManager
 from src.shared.domain.clock import Clock
-from src.shared.domain.exceptions.domain_error import DomainError
+from src.shared.domain.exceptions.domain_error import InvalidCredentials
 from src.shared.domain.uuid_generator import UuidGenerator
 
 
@@ -72,11 +72,3 @@ class SessionCreator:
             created_at=self._clock.now(),
         )
         await self._session_repository.save(session)
-
-
-class InvalidCredentials(DomainError):
-    def __init__(self) -> None:
-        super().__init__(
-            message="Invalid credentials",
-            error_type="invalid_credentials",
-        )

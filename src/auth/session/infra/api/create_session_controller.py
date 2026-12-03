@@ -1,4 +1,5 @@
-from src.auth.session.application.session_creator import InvalidCredentials, SessionCreator
+from src.auth.session.application.session_creator import SessionCreator
+from src.shared.domain.exceptions.domain_error import InvalidCredentials
 from src.shared.infra.api.error_response import ErrorResponse, UnauthorizedError
 from src.shared.infra.api.success_response import OkResponse, SuccessResponse
 

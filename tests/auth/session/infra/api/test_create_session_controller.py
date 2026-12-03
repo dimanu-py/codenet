@@ -3,8 +3,9 @@ from unittest.mock import AsyncMock
 import pytest
 from expects import equal, expect
 
-from src.auth.session.application.session_creator import InvalidCredentials, SessionCreator, SessionToken
+from src.auth.session.application.session_creator import SessionCreator, SessionToken
 from src.auth.session.infra.api.create_session_controller import CreateSessionController
+from src.shared.domain.exceptions.domain_error import InvalidCredentials
 from tests.auth.account.domain.mothers.account_email_primitives_mother import AccountEmailPrimitivesMother
 from tests.auth.account.domain.mothers.account_plain_password_primitives_mother import (
     AccountPlainPasswordPrimitivesMother,

@@ -22,3 +22,11 @@ class NotFoundError(DomainError):
 class AuthenticationError(DomainError):
     def __init__(self, message: str) -> None:
         super().__init__(message=message, error_type="authentication_error")
+
+
+class InvalidCredentials(DomainError):
+    def __init__(self, message: str | None = None) -> None:
+        super().__init__(
+            message=message or "Invalid credentials",
+            error_type="invalid_credentials",
+        )

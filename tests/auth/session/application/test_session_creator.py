@@ -4,9 +4,10 @@ import pytest
 from expects import equal, expect, have_keys
 
 from src.auth.account.domain.account import Account
-from src.auth.session.application.session_creator import InvalidCredentials, SessionCreator
+from src.auth.session.application.session_creator import SessionCreator
 from src.auth.session.domain.session import Session
 from src.auth.session.domain.session_refresh_token import SessionRefreshToken
+from src.shared.domain.exceptions.domain_error import InvalidCredentials
 from tests.auth.account.domain.mothers.account_primitives_mother import AccountPrimitivesMother
 from tests.auth.account.infra.persistence.in_memory_account_repository import InMemoryAccountRepository
 from tests.auth.session.domain.mothers.session_id_primitives_mother import SessionIdPrimitivesMother

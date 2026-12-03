@@ -1,12 +1,13 @@
 import pytest
 from expects import equal, expect
 
-from src.auth.account.application.account_password_updater import AccountPasswordUpdater
+from src.auth.account.application.account_password_updater import AccountPasswordUpdater, NewPasswordMatchesCurrent
 from src.auth.account.domain.account import Account
 from src.auth.account.domain.account_id import AccountId
 from tests.auth.account.domain.mothers.account_primitives_mother import AccountPrimitivesMother
 from tests.auth.account.infra.persistence.in_memory_account_repository import InMemoryAccountRepository
 from tests.auth.shared.infra.fake_password_manager import FakePasswordManager
+from tests.shared.expects.matchers import async_expect, raise_error
 
 
 @pytest.mark.unit
@@ -30,3 +31,15 @@ class TestAccountPasswordUpdater:
         stored_account = await self._repository.search(AccountId(account_primitives["id"]))
         account_primitives.update({"password": self._password_manager.hash(new_password)})
         expect(stored_account.unwrap()).to(equal(Account(**account_primitives)))
+
+    async def test_should_reject_change_password_when_new_password_matches_current(self) -> None:
+        account_primitives = AccountPrimitivesMother.dummy()
+        await self._repository.save(Account(**account_primitives))
+
+        await async_expect(
+            lambda: self._updater.execute(
+                account_id=account_primitives["id"],
+                current_password=account_primitives["password"],
+                new_password=account_primitives["password"],
+            )
+        ).to(raise_error(NewPasswordMatchesCurrent))
