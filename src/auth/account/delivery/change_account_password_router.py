@@ -13,8 +13,8 @@ change_account_password_router = APIRouter(route_class=DishkaRoute)
 
 
 class ChangeAccountPasswordRequest(BaseModel):
-    current_password: str = Field(..., description="The current password")
-    new_password: str = Field(..., description="New password to change")
+    current_password: str = Field(..., min_length=1, description="The current password")
+    new_password: str = Field(..., min_length=1, description="New password to change")
 
 
 @change_account_password_router.patch(
