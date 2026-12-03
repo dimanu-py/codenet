@@ -2,6 +2,7 @@ import pytest
 from expects import equal, expect
 
 from src.auth.account.application.account_password_updater import (
+    AccountNotFound,
     AccountPasswordUpdater,
     IncorrectPassword,
     NewPasswordMatchesCurrent,
@@ -35,6 +36,17 @@ class TestAccountPasswordUpdater:
         stored_account = await self._repository.search(AccountId(account_primitives["id"]))
         account_primitives.update({"password": self._password_manager.hash(new_password)})
         expect(stored_account.unwrap()).to(equal(Account(**account_primitives)))
+
+    async def test_should_reject_change_password_when_account_is_not_found(self) -> None:
+        account_primitives = AccountPrimitivesMother.dummy()
+
+        await async_expect(
+            lambda: self._updater.execute(
+                account_id=account_primitives["id"],
+                current_password=account_primitives["password"],
+                new_password="new_password.super_secure",
+            )
+        ).to(raise_error(AccountNotFound))
 
     async def test_should_reject_change_password_when_new_password_matches_current(self) -> None:
         account_primitives = AccountPrimitivesMother.dummy()
