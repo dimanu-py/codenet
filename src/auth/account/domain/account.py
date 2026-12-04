@@ -48,7 +48,7 @@ class Account(AggregateRoot):
             event=AccountSignedUp(
                 id=id,
                 occurred_at=created_at,
-                attributes=AccountSignedUpAttributes(**account.to_primitives(exclude="password")),
+                attributes=AccountSignedUpAttributes(**account.to_primitives(exclude={"password"})),
             )
         )
         return account
