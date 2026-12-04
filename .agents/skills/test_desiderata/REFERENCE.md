@@ -61,14 +61,17 @@ def test_user_workflow(self):
 def create_test_user(name="Alice", email="alice@example.com"):
     return create_user(name=name, email=email)
 
+
 def test_user_creation():
     user = create_test_user()
     assert user.name == "Alice"
+
 
 def test_email_update():
     user = create_test_user()
     user.update_email("new@example.com")
     assert user.email == "new@example.com"
+
 
 def test_role_assignment():
     user = create_test_user()
@@ -143,10 +146,14 @@ def test_checkout():
     load_fixtures(db)
     user = create_user_with_payment_method(db)
     cart = create_cart(db, user)
-    add_items_to_cart(db, cart, [
-        {"sku": "ABC", "quantity": 2, "price": 10.99},
-        {"sku": "XYZ", "quantity": 1, "price": 5.99}
-    ])
+    add_items_to_cart(
+        db,
+        cart,
+        [
+            {"sku": "ABC", "quantity": 2, "price": 10.99},
+            {"sku": "XYZ", "quantity": 1, "price": 5.99},
+        ],
+    )
     payment_gateway = MockPaymentGateway()
     # Finally test something...
 ```
@@ -257,7 +264,11 @@ def test_report_generation():
 ```python
 def test_user_creation():
     user = create_user("Alice", "alice@example.com", "admin")
-    assert user.name == "Alice" and user.email == "alice@example.com" and user.role == "admin"
+    assert (
+        user.name == "Alice"
+        and user.email == "alice@example.com"
+        and user.role == "admin"
+    )
     # Which assertion failed?
 ```
 
@@ -267,9 +278,11 @@ def test_user_has_correct_name():
     user = create_user("Alice", "alice@example.com", "admin")
     assert user.name == "Alice"
 
+
 def test_user_has_correct_email():
     user = create_user("Alice", "alice@example.com", "admin")
     assert user.email == "alice@example.com"
+
 
 def test_user_has_correct_role():
     user = create_user("Alice", "alice@example.com", "admin")
@@ -292,15 +305,18 @@ def test_payment_success():
     payment = process_payment(amount=100, card="4111111111111111")
     assert payment.success
 
+
 def test_payment_insufficient_funds():
     payment = process_payment(amount=100, card=insufficient_funds_card)
     assert not payment.success
     assert payment.error == "Insufficient funds"
 
+
 def test_payment_invalid_card():
     payment = process_payment(amount=100, card="invalid")
     assert not payment.success
     assert payment.error == "Invalid card number"
+
 
 def test_payment_network_timeout():
     with mock_network_timeout():
@@ -365,6 +381,7 @@ def db_session():
     yield session
     session.close()
 
+
 @pytest.fixture
 def sample_user(db_session):
     user = User(name="Alice")
@@ -378,8 +395,9 @@ Help with Readable, Specific:
 ```python
 def assert_valid_email(email):
     """Assert email format is valid with clear error message"""
-    if not re.match(r'^[\w\.-]+@[\w\.-]+\.\w+$', email):
+    if not re.match(r"^[\w\.-]+@[\w\.-]+\.\w+$", email):
         pytest.fail(f"'{email}' is not a valid email format")
+
 
 def assert_user_has_role(user, expected_role):
     """Assert user has the expected role"""

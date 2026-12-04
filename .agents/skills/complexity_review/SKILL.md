@@ -13,7 +13,7 @@ description: |
   - Someone says "we need" followed by complex infrastructure
 
   Do NOT use when:
-  - Simple feature implementation (use hamburger_method or story_splitting instead)
+  - Simple feature implementation (use slicing instead)
   - Work is already planned and simple
   - User asks "how to" implement something specific (use micro_steps_coach instead)
 allowed-tools:
@@ -32,8 +32,6 @@ When a user proposes a technical solution, architecture, or design:
 2. **Question every complexity driver**
 3. **Propose simpler alternatives**
 4. **Identify what can be postponed**
-
----
 
 ## The 6 Complexity Categories
 
@@ -63,24 +61,20 @@ Use these categories to systematically challenge technical proposals. For the co
 - Refactoring flexibility, cost sensitivity, availability requirements, scaling time
 - **Key questions**: "Can we change this later?", "Do we need 99.99% uptime or is 99% OK?"
 
----
-
 ## Quick Reference: Proposal → Dimensions to Challenge
 
-| Proposal Contains | Challenge These Dimensions | Alternative to Consider |
-|-------------------|---------------------------|-------------------------|
-| Kafka, event streaming, message queues | #6 (frequency), #10 (order), #12 (consistency), #13 (transactions) | PostgreSQL + cron job, simple polling |
-| Microservices | #8 (concurrency), #13 (distributed transactions), #14 (state), #23 (dependencies) | Modular monolith, well-structured modules |
-| Event sourcing, CQRS | #10 (order), #12 (consistency), #22 (auditability), #27 (refactoring) | Append-only table, structured logging |
-| Caching layer (Redis, Memcached) | #5 (lifespan), #7 (latency), #12 (consistency), #20 (inconsistency tolerance) | In-memory cache, query optimization first |
-| Auto-scaling, serverless | #8 (concurrency), #9 (elasticity), #28 (cost), #30 (scaling time) | Fixed capacity, manual scaling initially |
-| NoSQL database | #2 (elements), #12 (consistency), #13 (transactions), #27 (refactoring) | PostgreSQL with JSONB, evaluate need first |
-| Multiple databases | #23 (dependencies), #27 (refactoring), #28 (cost) | Single database with clear schema |
-| Real-time features, WebSockets | #6 (frequency), #7 (latency), #8 (concurrency), #14 (state) | Polling, periodic refresh (5-30 sec) |
+| Proposal Contains                      | Challenge These Dimensions                                                        | Alternative to Consider                    |
+|----------------------------------------|-----------------------------------------------------------------------------------|--------------------------------------------|
+| Kafka, event streaming, message queues | #6 (frequency), #10 (order), #12 (consistency), #13 (transactions)                | PostgreSQL + cron job, simple polling      |
+| Microservices                          | #8 (concurrency), #13 (distributed transactions), #14 (state), #23 (dependencies) | Modular monolith, well-structured modules  |
+| Event sourcing, CQRS                   | #10 (order), #12 (consistency), #22 (auditability), #27 (refactoring)             | Append-only table, structured logging      |
+| Caching layer (Redis, Memcached)       | #5 (lifespan), #7 (latency), #12 (consistency), #20 (inconsistency tolerance)     | In-memory cache, query optimization first  |
+| Auto-scaling, serverless               | #8 (concurrency), #9 (elasticity), #28 (cost), #30 (scaling time)                 | Fixed capacity, manual scaling initially   |
+| NoSQL database                         | #2 (elements), #12 (consistency), #13 (transactions), #27 (refactoring)           | PostgreSQL with JSONB, evaluate need first |
+| Multiple databases                     | #23 (dependencies), #27 (refactoring), #28 (cost)                                 | Single database with clear schema          |
+| Real-time features, WebSockets         | #6 (frequency), #7 (latency), #8 (concurrency), #14 (state)                       | Polling, periodic refresh (5-30 sec)       |
 
 **Use this table to instantly identify which dimensions to probe.**
-
----
 
 ## Review Process
 
@@ -111,8 +105,6 @@ List features/complexity that can be added later:
 For each component/feature in the proposal, estimate the **ongoing cost** it imposes on the team.
 
 See section "Key Principle: Basal Cost of Software" below for details.
-
----
 
 ## Example Review
 
@@ -209,8 +201,6 @@ Let me review this against the Complexity Dimensions:
 - Fully reversible
 
 Add complexity incrementally **only when real data shows it's needed**.
-
----
 
 ## Key Principle: Basal Cost of Software
 
@@ -337,8 +327,6 @@ Every line of code is a liability. Every dependency is ongoing maintenance. Ever
 
 The cheapest code to maintain is the code you never wrote.
 
----
-
 ## Coaching Tone
 
 - **Be relentlessly skeptical of complexity**
@@ -350,16 +338,13 @@ The cheapest code to maintain is the code you never wrote.
     - "Can we achieve the same impact with fewer resources?"
     - "What if we only had half the time?"
 
----
-
 ## Integration with Other Skills
 
 This skill works in sequence with other skills:
 
 **Typical workflow:**
-1. **story_splitting** or **hamburger_method**: Break down features into small slices
+1. **slicing**: Break down features into small slices
 2. **complexity_review** (THIS SKILL): Review proposed technical approach, simplify
-3. **micro_steps_coach**: Break simplified approach into 1-3h steps
 
 **Use this skill when:**
 - User proposes a specific technical solution (after understanding what they want to achieve)
@@ -369,8 +354,6 @@ This skill works in sequence with other skills:
 **Do NOT use this skill when:**
 - The approach is already simple (single database, monolith, basic API)
 - User is asking "how to implement" (that's micro_steps_coach territory)
-
----
 
 ## Self-Check: Did I Apply This Correctly?
 

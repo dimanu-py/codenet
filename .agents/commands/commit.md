@@ -14,11 +14,11 @@ Split the currently uncommitted changes into multiple atomic conventional commit
 3. **Ask the user** to confirm or correct the grouping before doing anything.
 
 4. For each commit in the agreed order:
-   - Stage exactly the files (or hunks via `git add -p` if needed) that belong to this commit. Never use `git add .` or `git add -A`.
-   - Draft a subject line and **optional body** that explain **why** the change was made, not just what changed. Ask yourself: does the commit benefit from extra context? If yes, include a body. If the subject already tells the full story, omit the body.
-   - Confirm the subject and body (if any) with the user.
-   - Commit with the subject line only, or subject + body if applicable.
-   - Run `git status` to confirm only the intended files were committed.
+    - Stage exactly the files (or hunks via `git add -p` if needed) that belong to this commit. Never use `git add .` or `git add -A`.
+    - Draft a subject line and **optional body** that explain **why** the change was made, not just what changed. Ask yourself: does the commit benefit from extra context? If yes, include a body. If the subject already tells the full story, omit the body.
+    - Confirm the subject and body (if any) with the user.
+    - Commit with the subject line only, or subject + body if applicable.
+    - Run `git status` to confirm only the intended files were committed.
 
 5. After the last commit, run `git status` and `git log --oneline` so the user can verify the result.
 
