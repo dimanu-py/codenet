@@ -6,6 +6,7 @@ from value_object import AggregateRoot
 from src.auth.account.domain.account_created_at import AccountCreatedAt
 from src.auth.account.domain.account_email import AccountEmail
 from src.auth.account.domain.account_id import AccountId
+from src.auth.account.domain.account_password_changed import AccountPasswordChanged, AccountPasswordChangedAttributes
 from src.auth.account.domain.account_password_hash import AccountPasswordHash
 from src.auth.account.domain.account_signed_up import AccountSignedUp, AccountSignedUpAttributes
 from src.auth.account.domain.account_status import AccountStatus
@@ -61,8 +62,17 @@ class Account(AggregateRoot):
     def password_is_incorrect(self, password: str, password_manager: PasswordManager) -> bool:
         return not password_manager.verify_credentials(password, self._password.value)
 
-    def change_password(self, password: str) -> None:
+    def change_password(self, password: str, changed_at: datetime) -> None:
         self._password = AccountPasswordHash(password)
+        self._record(
+            event=AccountPasswordChanged(
+                id=self._id.value,
+                occurred_at=changed_at,
+                attributes=AccountPasswordChangedAttributes(
+                    account_id=self._id.value,
+                ),
+            )
+        )
 
     def password_matches(self, password: str, password_manager: PasswordManager) -> bool:
         return not self.password_is_incorrect(password, password_manager)

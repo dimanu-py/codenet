@@ -46,10 +46,14 @@ class AccountDependencyProvider(Provider):
         self,
         account_repository: AccountRepository,
         password_hasher: PasswordManager,
+        datetime_clock: Clock,
+        event_bus: EventBus,
     ) -> ChangeAccountPasswordController:
         return ChangeAccountPasswordController(
             use_case=AccountPasswordUpdater(
                 repository=account_repository,
                 password_manager=password_hasher,
+                clock=datetime_clock,
+                event_bus=event_bus,
             )
         )
