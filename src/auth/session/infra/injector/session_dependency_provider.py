@@ -1,6 +1,10 @@
 from dishka import Provider, Scope, provide
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.session.application.revoke_all_sessions_on_account_password_changed import (
+    RevokeAllSessionsOnAccountPasswordChanged,
+)
+from shared.domain.event_bus.domain_event_subscriber import DomainEventSubscriber
 from src.auth.account.domain.account_repository import AccountRepository
 from src.auth.session.application.all_sessions_revoker import AllSessionsRevoker
 from src.auth.session.application.session_creator import SessionCreator
@@ -104,6 +108,12 @@ class SessionDependencyProvider(Provider):
     @provide
     def revoke_all_sessions_controller(self, all_sessions_revoker: AllSessionsRevoker) -> RevokeAllSessionsController:
         return RevokeAllSessionsController(use_case=all_sessions_revoker)
+
+    @provide
+    def revoke_all_sessions_on_account_password_changed(
+        self, all_sessions_revoker: AllSessionsRevoker
+    ) -> DomainEventSubscriber:
+        return RevokeAllSessionsOnAccountPasswordChanged(use_case=all_sessions_revoker)
 
     @provide
     def all_sessions_revoker(self, session_repository: SessionRepository, datetime_clock: Clock) -> AllSessionsRevoker:
