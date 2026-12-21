@@ -102,12 +102,12 @@ class SessionDependencyProvider(Provider):
         )
 
     @provide
-    def revoke_all_sessions_controller(
-        self, session_repository: SessionRepository, datetime_clock: Clock
-    ) -> RevokeAllSessionsController:
-        return RevokeAllSessionsController(
-            use_case=AllSessionsRevoker(
-                repository=session_repository,
-                clock=datetime_clock,
-            )
+    def revoke_all_sessions_controller(self, all_sessions_revoker: AllSessionsRevoker) -> RevokeAllSessionsController:
+        return RevokeAllSessionsController(use_case=all_sessions_revoker)
+
+    @provide
+    def all_sessions_revoker(self, session_repository: SessionRepository, datetime_clock: Clock) -> AllSessionsRevoker:
+        return AllSessionsRevoker(
+            repository=session_repository,
+            clock=datetime_clock,
         )
