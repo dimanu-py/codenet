@@ -8,6 +8,13 @@ tasks:
       - task: :db:migrate
       - uv run uvicorn src.app.main:create_production_app --factory --port 8000 --reload
 
+  consume-events:
+    desc: Run event bus consumers
+    cmds:
+      - task: :docker:up
+      - task: :db:migrate
+      - uv run python -m src.shared.infra.event_bus.consumer.run_consumer
+
   local-setup:
     desc: Setup git hooks and install dependencies
     cmds:
